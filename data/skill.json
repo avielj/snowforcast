@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-23T11:41:24.965151",
+  "generated": "2026-11-30T12:51:26.674780",
   "days_analyzed": 45,
   "max_lead_days": 3,
   "note": "MAE (cm) of extended snowfall vs day-of forecast, mid elevation",
@@ -7,252 +7,380 @@
     "Val-Thorens": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 2.79,
+          "mae": 2.9,
           "n": 98
         },
         "meteofrance_seamless": {
-          "mae": 1.95,
+          "mae": 2.14,
           "n": 98
         },
         "icon_seamless": {
-          "mae": 1.64,
+          "mae": 1.72,
           "n": 98
         },
         "ecmwf_ifs025": {
-          "mae": 1.66,
+          "mae": 1.75,
           "n": 98
         },
         "gfs_seamless": {
-          "mae": 1.77,
+          "mae": 1.86,
           "n": 98
         },
+        "gem_seamless": {
+          "mae": 1.07,
+          "n": 13
+        },
+        "jma_seamless": {
+          "mae": 3.21,
+          "n": 13
+        },
+        "ukmo_seamless": {
+          "mae": 1.54,
+          "n": 13
+        },
         "met_norway": {
-          "mae": 29.54,
+          "mae": 29.55,
           "n": 98
         },
         "ensemble_median": {
-          "mae": 1.15,
+          "mae": 1.22,
           "n": 98
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 1.4,
+          "n": 13
         }
       }
     },
     "Cervinia": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 2.25,
-          "n": 8
+          "mae": 1.33,
+          "n": 18
         },
         "meteofrance_seamless": {
-          "mae": 3.48,
-          "n": 8
+          "mae": 2.6,
+          "n": 18
         },
         "icon_seamless": {
-          "mae": 2.31,
-          "n": 8
+          "mae": 1.36,
+          "n": 18
         },
         "ecmwf_ifs025": {
-          "mae": 2.71,
-          "n": 8
+          "mae": 1.06,
+          "n": 18
         },
         "gfs_seamless": {
-          "mae": 2.77,
-          "n": 8
+          "mae": 1.31,
+          "n": 18
+        },
+        "gem_seamless": {
+          "mae": 0.38,
+          "n": 12
+        },
+        "jma_seamless": {
+          "mae": 0.9,
+          "n": 12
+        },
+        "ukmo_seamless": {
+          "mae": 1.71,
+          "n": 12
         },
         "met_norway": {
-          "mae": 27.74,
-          "n": 8
+          "mae": 11.55,
+          "n": 18
+        },
+        "ensemble_median": {
+          "mae": 0.12,
+          "n": 5
         }
       }
     },
     "Via-Lattea": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 0.84,
-          "n": 78
+          "mae": 0.8,
+          "n": 87
         },
         "meteofrance_seamless": {
-          "mae": 1.04,
-          "n": 63
+          "mae": 1.03,
+          "n": 72
         },
         "icon_seamless": {
-          "mae": 0.84,
-          "n": 63
+          "mae": 0.81,
+          "n": 72
         },
         "ecmwf_ifs025": {
-          "mae": 1.03,
-          "n": 63
+          "mae": 1.08,
+          "n": 72
         },
         "gfs_seamless": {
-          "mae": 0.65,
-          "n": 63
+          "mae": 0.67,
+          "n": 72
+        },
+        "gem_seamless": {
+          "mae": 1.28,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 1.72,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 0.2,
+          "n": 20
         },
         "met_norway": {
-          "mae": 14.27,
-          "n": 78
+          "mae": 12.97,
+          "n": 87
         },
         "ensemble_median": {
-          "mae": 0.7,
-          "n": 71
+          "mae": 0.84,
+          "n": 76
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.76,
+          "n": 19
         }
       }
     },
     "Monterosa-Ski": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 1.06,
-          "n": 26
+          "mae": 0.79,
+          "n": 45
         },
         "meteofrance_seamless": {
-          "mae": 1.54,
-          "n": 17
+          "mae": 1.32,
+          "n": 36
         },
         "icon_seamless": {
-          "mae": 1.3,
-          "n": 17
+          "mae": 0.85,
+          "n": 36
         },
         "ecmwf_ifs025": {
-          "mae": 1.54,
-          "n": 17
+          "mae": 1.31,
+          "n": 36
         },
         "gfs_seamless": {
-          "mae": 0.61,
-          "n": 17
+          "mae": 0.55,
+          "n": 36
+        },
+        "gem_seamless": {
+          "mae": 0.77,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 1.69,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 0.68,
+          "n": 20
         },
         "met_norway": {
-          "mae": 16.99,
-          "n": 26
+          "mae": 10.17,
+          "n": 45
         },
         "ensemble_median": {
-          "mae": 0.8,
-          "n": 5
+          "mae": 0.55,
+          "n": 18
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 1.16,
+          "n": 11
         }
       }
     },
     "Gudauri": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 0.5,
-          "n": 46
+          "mae": 0.96,
+          "n": 57
         },
         "meteofrance_seamless": {
-          "mae": 0.62,
-          "n": 44
+          "mae": 1.44,
+          "n": 57
         },
         "icon_seamless": {
-          "mae": 0.37,
-          "n": 44
+          "mae": 0.93,
+          "n": 57
         },
         "ecmwf_ifs025": {
-          "mae": 0.59,
-          "n": 44
+          "mae": 0.89,
+          "n": 57
         },
         "gfs_seamless": {
-          "mae": 0.47,
-          "n": 44
+          "mae": 0.73,
+          "n": 57
+        },
+        "gem_seamless": {
+          "mae": 2.64,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 1.86,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 2.03,
+          "n": 20
         },
         "met_norway": {
-          "mae": 2.96,
-          "n": 46
+          "mae": 3.08,
+          "n": 57
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.25,
+          "n": 14
         },
         "ensemble_median": {
-          "mae": 0.68,
-          "n": 38
+          "mae": 0.84,
+          "n": 43
         }
       }
     },
     "St-Anton": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 3.94,
-          "n": 36
+          "mae": 2.67,
+          "n": 52
         },
         "meteofrance_seamless": {
-          "mae": 2.28,
-          "n": 35
+          "mae": 1.19,
+          "n": 51
         },
         "icon_seamless": {
-          "mae": 3.22,
-          "n": 35
+          "mae": 2.21,
+          "n": 51
         },
         "ecmwf_ifs025": {
-          "mae": 1.77,
-          "n": 35
+          "mae": 1.28,
+          "n": 51
         },
         "gfs_seamless": {
-          "mae": 2.05,
-          "n": 35
+          "mae": 1.48,
+          "n": 51
+        },
+        "gem_seamless": {
+          "mae": 1.29,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 0.89,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 0.49,
+          "n": 20
         },
         "met_norway": {
-          "mae": 22.25,
-          "n": 36
+          "mae": 15.03,
+          "n": 52
         },
         "ensemble_median": {
-          "mae": 2.0,
-          "n": 26
+          "mae": 1.18,
+          "n": 40
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.91,
+          "n": 17
         }
       }
     },
     "Alpe-d-Huez": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 2.43,
-          "n": 26
+          "mae": 1.68,
+          "n": 43
         },
         "meteofrance_seamless": {
-          "mae": 1.45,
-          "n": 23
+          "mae": 1.57,
+          "n": 40
         },
         "icon_seamless": {
-          "mae": 1.95,
-          "n": 23
+          "mae": 1.46,
+          "n": 40
         },
         "ecmwf_ifs025": {
-          "mae": 1.58,
-          "n": 23
+          "mae": 1.13,
+          "n": 40
         },
         "gfs_seamless": {
-          "mae": 2.55,
-          "n": 23
+          "mae": 1.8,
+          "n": 40
+        },
+        "gem_seamless": {
+          "mae": 1.73,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 2.7,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 1.76,
+          "n": 20
         },
         "met_norway": {
-          "mae": 30.53,
-          "n": 26
+          "mae": 18.18,
+          "n": 43
         },
         "ensemble_median": {
-          "mae": 0.92,
-          "n": 16
+          "mae": 0.91,
+          "n": 24
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.22,
+          "n": 11
         }
       }
     },
     "La-Plagne": {
       "models": {
         "openmeteo_best_match": {
-          "mae": 2.75,
-          "n": 47
+          "mae": 2.17,
+          "n": 64
         },
         "meteofrance_seamless": {
-          "mae": 4.15,
-          "n": 42
+          "mae": 3.22,
+          "n": 59
         },
         "icon_seamless": {
-          "mae": 2.54,
-          "n": 42
+          "mae": 1.94,
+          "n": 59
         },
         "ecmwf_ifs025": {
-          "mae": 3.13,
-          "n": 42
+          "mae": 1.7,
+          "n": 59
         },
         "gfs_seamless": {
-          "mae": 3.3,
-          "n": 42
+          "mae": 2.42,
+          "n": 59
+        },
+        "gem_seamless": {
+          "mae": 0.8,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 0.96,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 0.79,
+          "n": 20
         },
         "met_norway": {
-          "mae": 55.58,
-          "n": 47
+          "mae": 38.54,
+          "n": 64
         },
         "ensemble_median": {
-          "mae": 2.07,
-          "n": 39
+          "mae": 1.69,
+          "n": 54
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.28,
+          "n": 17
         }
       }
     },
@@ -260,31 +388,47 @@
       "models": {
         "openmeteo_best_match": {
           "mae": 0.0,
-          "n": 19
+          "n": 38
         },
         "meteofrance_seamless": {
           "mae": 0.0,
-          "n": 15
+          "n": 34
         },
         "icon_seamless": {
           "mae": 0.0,
-          "n": 15
+          "n": 34
         },
         "ecmwf_ifs025": {
           "mae": 0.0,
-          "n": 15
+          "n": 34
         },
         "gfs_seamless": {
           "mae": 0.0,
-          "n": 15
+          "n": 34
+        },
+        "gem_seamless": {
+          "mae": 0.0,
+          "n": 20
+        },
+        "jma_seamless": {
+          "mae": 0.0,
+          "n": 20
+        },
+        "ukmo_seamless": {
+          "mae": 0.0,
+          "n": 20
         },
         "met_norway": {
-          "mae": 0.0,
-          "n": 19
+          "mae": 0.01,
+          "n": 38
         },
         "ensemble_median": {
           "mae": 0.0,
-          "n": 13
+          "n": 26
+        },
+        "ecmwf_ensemble_median": {
+          "mae": 0.0,
+          "n": 14
         }
       }
     }

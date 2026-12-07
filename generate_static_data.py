@@ -755,6 +755,17 @@ def main():
         json.dump(all_data, f, indent=2, default=str)
     print("✓ Saved data/all-forecasts.json")
 
+    # Day-1 model-source coverage (2026-12-07): makes silent source
+    # degradation visible — ensembles intermittently dropped out of runs
+    # Nov 22–Dec 6 while metadata still claimed a fully fresh run.
+    day1_sources = {}
+    for _resort, _elevs in all_data.items():
+        for _elev, _entry in _elevs.items():
+            _ef = (_entry.get('extended') or {}).get('extended_forecast') or []
+            if _ef:
+                day1_sources[f'{_resort}/{_elev}'] = _ef[0].get('snowfall_sources')
+    _src_vals = [v for v in day1_sources.values() if isinstance(v, int)]
+
     # Create metadata file
     metadata = {
         'last_updated': datetime.now().isoformat(),
@@ -763,7 +774,10 @@ def main():
         'total_days': total_days,
         'fresh_days': new_days_total,
         'fallback_elevations': fallback_elevations,
-        'carried_elevations': carried_elevations
+        'carried_elevations': carried_elevations,
+        'day1_sources_min': min(_src_vals) if _src_vals else None,
+        'day1_sources_below_11': sorted(k for k, v in day1_sources.items()
+                                        if isinstance(v, int) and v < 11)
     }
     with open('data/metadata.json', 'w') as f:
         json.dump(metadata, f, indent=2)

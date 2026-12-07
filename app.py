@@ -293,8 +293,9 @@ def _enhance_forecast_html(page_html):
     const originalRenderHero = renderHero;
     renderHero = function(days) {
       originalRenderHero(days);
-      const eyebrow = document.getElementById('hero-eyebrow');
-      if (eyebrow) eyebrow.remove();
+      // hero-eyebrow is intentionally NOT removed (2026-12-07): removing it
+      // froze the hero on resort switch (Nov 22) and stays a landmine for any
+      // unguarded access. The .eyebrow{display:none} CSS keeps it hidden.
     };
   }
 
@@ -319,8 +320,6 @@ def _enhance_forecast_html(page_html):
     loadForecast = function() {
       originalLoadForecast();
       ensureTopShareButton();
-      const eyebrow = document.getElementById('hero-eyebrow');
-      if (eyebrow) eyebrow.remove();
     };
   }
 

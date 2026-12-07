@@ -36,9 +36,35 @@ file has data every model gets equal weight and the result is a plain median.
 
 import json
 import os
+import time
 from datetime import datetime
 
 import requests
+
+
+def _get_json(url, params, headers=None, attempts=3):
+    """GET JSON with retry + backoff.
+
+    Added 2026-12-07: the ensemble APIs (and occasionally the forecast API)
+    drop single requests from the Actions runner — production data showed at
+    least one ensemble missing in ~53% of runs Nov 22–Dec 6, silently
+    degrading snowfall_sources from 11 to 9. The snow-forecast.com scrape
+    already had retries; the Open-Meteo/MET Norway side now does too.
+    Raises the last error after all attempts so callers keep their existing
+    warn-and-continue behaviour.
+    """
+    last_exc = None
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(url, params=params, headers=headers, timeout=30)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as exc:
+            last_exc = exc
+            if attempt < attempts:
+                print(f"  ⚠ fetch failed (attempt {attempt}/{attempts}) for {url}: {exc} — retrying")
+                time.sleep(2 * attempt)
+    raise last_exc
 
 # One Open-Meteo request returns all of these; the last three are independent
 # national centres (Canada / Japan / UK) added 2026-11-22 after live tests.
@@ -79,9 +105,8 @@ def fetch_multi_model_daily(lat, lon, elevation_m, days=16):
         'forecast_days': days,
         'timezone': 'Europe/Paris',
     }
-    resp = requests.get('https://api.open-meteo.com/v1/forecast', params=params, timeout=30)
-    resp.raise_for_status()
-    daily = resp.json().get('daily', {})
+    data = _get_json('https://api.open-meteo.com/v1/forecast', params)
+    daily = data.get('daily', {})
     dates = daily.get('time', [])
 
     result = {}
@@ -118,9 +143,8 @@ def fetch_ensemble_daily(lat, lon, elevation_m, days=14, model=ENSEMBLE_MODEL):
         'forecast_days': days,
         'timezone': 'Europe/Paris',
     }
-    resp = requests.get('https://ensemble-api.open-meteo.com/v1/ensemble', params=params, timeout=30)
-    resp.raise_for_status()
-    hourly = resp.json().get('hourly', {})
+    data = _get_json('https://ensemble-api.open-meteo.com/v1/ensemble', params)
+    hourly = data.get('hourly', {})
     times = hourly.get('time', [])
     member_keys = [k for k in hourly if k.startswith('snowfall')]
     if not times or not member_keys:
@@ -171,10 +195,9 @@ def fetch_met_norway_daily(lat, lon, altitude_m):
     entries and from next_6_hours air_temperature_max/min for 6h entries.
     """
     params = {'lat': round(lat, 4), 'lon': round(lon, 4), 'altitude': int(altitude_m)}
-    resp = requests.get('https://api.met.no/weatherapi/locationforecast/2.0/complete',
-                        params=params, headers=MET_NO_HEADERS, timeout=30)
-    resp.raise_for_status()
-    timeseries = resp.json().get('properties', {}).get('timeseries', [])
+    data = _get_json('https://api.met.no/weatherapi/locationforecast/2.0/complete',
+                     params, headers=MET_NO_HEADERS)
+    timeseries = data.get('properties', {}).get('timeseries', [])
 
     def _block_snow(block):
         details = block.get('details', {})

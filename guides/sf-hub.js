@@ -110,7 +110,7 @@ function renderChip(){
   if(state.failed || !state.data){ chip.style.display='none'; return; }
   var s = state.data.summary;
   chip.style.display='';
-  chip.innerHTML = '🌨️ ' + Math.round(num(s.snow)) + ' cm <small>' + esc(t('hub.snow7')) + '</small>';
+  chip.innerHTML = '🌨️ <bdi>' + Math.round(num(s.snow)) + ' cm</bdi> <small>' + esc(t('hub.snow7')) + '</small>';
   chip.setAttribute('aria-label', t('hub.weather') + ': ' + Math.round(num(s.snow)) + ' ' + t('hub.cmPer7d'));
 }
 
@@ -146,8 +146,8 @@ function renderPane(){
   h += '</div>';
   h += '<table class="sf-hub-table"><thead><tr><th>'+esc(t('hub.day'))+'</th><th>'+esc(t('hub.snow'))+'</th><th>'+esc(t('hub.rain'))+'</th><th>'+esc(t('hub.wind'))+'</th><th>'+esc(t('hub.temp'))+'</th></tr></thead><tbody>';
   days.forEach(function(d){
-    h += '<tr><td>'+esc(d.name)+'</td><td><b>'+esc(fmtNum(d.snow))+' cm</b></td><td>'+esc(fmtNum(d.rain))+' mm</td><td>'+esc(Math.round(d.wind))+' km/h</td><td>'
-      + (d.tmin==null ? '—' : esc(Math.round(d.tmin)+'° / '+Math.round(d.tmax)+'°')) + '</td></tr>';
+    h += '<tr><td>'+esc(d.name)+'</td><td><b><bdi>'+esc(fmtNum(d.snow))+' cm</bdi></b></td><td><bdi>'+esc(fmtNum(d.rain))+' mm</bdi></td><td><bdi>'+esc(Math.round(d.wind))+' km/h</bdi></td><td>'
+      + (d.tmin==null ? '—' : '<bdi>'+esc(Math.round(d.tmin)+'° / '+Math.round(d.tmax)+'°')+'</bdi>') + '</td></tr>';
   });
   h += '</tbody></table>';
   var best = j.summary.best_day ? '<p class="note">🏆 '+esc(t('hub.best'))+': '+esc(j.summary.best_day)+'</p>' : '';

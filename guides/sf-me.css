@@ -47,13 +47,18 @@ a{color:var(--sf-accent)}
 .sfme-table tr[data-act]{cursor:pointer}
 .sfme-table tr[data-act]:hover{background:var(--sf-hover)}
 input[type=text],input[type=email],input[type=date],select{background:var(--sf-input-bg);border:1px solid var(--sf-border);color:var(--sf-text);border-radius:10px;padding:10px;font-size:16px;font-family:inherit;width:100%}
+/* Emails are pure LTR — keep the field LTR even on the Hebrew page.
+   The share-link field follows its content (plaintext): the Hebrew
+   placeholder stays RTL, a pasted URL gets an LTR field. */
+input[type=email]{direction:ltr;text-align:left}
+#frLink{unicode-bidi:plaintext}
 .sfme-seg{display:flex;gap:4px}
 .sfme-seg button{flex:1;padding:8px 4px;font-size:.82rem}
 .sfme-warn{border:1px solid rgba(250,204,21,.5);background:rgba(250,204,21,.08);border-radius:12px;padding:10px;margin:8px 0;font-size:.88rem;line-height:1.6}
 .sfme-detail{border:1px solid var(--sf-border);border-radius:14px;padding:12px;margin-top:10px;background:var(--sf-surface-2)}
 #sfShareMenu{position:fixed;inset:auto 0 0 0;z-index:60;background:var(--sf-surface);border-top:1px solid var(--sf-border);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--sf-shadow);display:none}
 #sfShareMenu.open{display:block}
-#sfShareMenu .sfme-share-preview{font-size:.9rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:12px;padding:10px;margin:8px 0}
+#sfShareMenu .sfme-share-preview{unicode-bidi:plaintext;font-size:.9rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:12px;padding:10px;margin:8px 0}
 #sfAuthBox h3{margin:0 0 8px;font-size:1rem}
 #sfAuthBox .member{display:flex;align-items:center;gap:10px;padding:6px 0}
 #sfAuthBox .member .who{flex:1;min-width:0}

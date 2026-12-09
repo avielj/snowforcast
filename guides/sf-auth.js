@@ -46,6 +46,7 @@ he:{
   'auth.unavailable':'החיבור ל־Supabase לא זמין כרגע — ממשיכים כאורח, הכל נשמר מקומית.',
   'auth.loading':'טוען את החשבון…',
   'auth.signInGoogle':'התחברות עם Google',
+  'auth.connecting':'מתחבר ל־Google…',
   'auth.privacyPolicy':'מדיניות פרטיות',
   'auth.signInNote':'התחברות מאפשרת סנכרון טיולים, שיתוף מיקום והקלטות בין מכשירים — רק עם חברי הטיול שלכם.',
   'auth.signedInAs':'מחובר כ־',
@@ -67,6 +68,7 @@ en:{
   'auth.unavailable':'Could not reach Supabase right now — continuing as a guest, everything stays local.',
   'auth.loading':'Loading account…',
   'auth.signInGoogle':'Sign in with Google',
+  'auth.connecting':'Connecting to Google…',
   'auth.privacyPolicy':'Privacy policy',
   'auth.signInNote':'Signing in syncs trips, shared positions and tracks across devices — only with your trip members.',
   'auth.signedInAs':'Signed in as ',
@@ -147,6 +149,17 @@ function createClient(){
   var c = readConfig();
   if(!c.url || !c.anonKey) return; // guest mode: never load the CDN
   clientLoading = true;
+  // Warm the TLS connection to the Supabase host early: the OAuth
+  // navigation leaves for that host on sign-in tap, and a cold
+  // handshake on a slow project made the tap look dead.
+  try{
+    var origin = new URL(c.url).origin;
+    ['preconnect','dns-prefetch'].forEach(function(rel){
+      var l = document.createElement('link'); l.rel = rel; l.href = origin;
+      if(rel==='preconnect') l.crossOrigin = 'anonymous';
+      document.head.appendChild(l);
+    });
+  }catch(e){}
   function build(){
     try{
       if(!window.supabase || !window.supabase.createClient){ clientFailed=true; clientLoading=false; render(); return; }
@@ -296,6 +309,12 @@ function render(box){
     b.addEventListener('click', function(){
       var kind = b.getAttribute('data-auth');
       if(kind==='signout'){ signOut(); return; }
+      // Immediate feedback: the OAuth navigation can take seconds on a
+      // slow project — the tap must never look dead. Label + disable
+      // BEFORE calling signIn(); render() restores the button if the
+      // call comes back with an error instead of navigating away.
+      b.disabled = true;
+      b.textContent = at('auth.connecting');
       signIn().then(function(r){
         if(!r.ok){
           // Shown in the card (see render) AND as a toast when the

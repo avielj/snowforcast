@@ -18,7 +18,7 @@
   </div>
   <div id="shareBody"><p class="sfme-muted">טוען… / Loading…</p></div>
   <p class="sfme-note" id="shareNote"></p>
-  <div class="sfme-row"><a class="sfme-btn" href="/">SnowForecast ←</a></div>
+  <div class="sfme-row"><a class="sfme-btn" id="shareHomeLink" href="/">SnowForecast ←</a></div>
 </main>
 <script>
 /* guides/share.html — read-only viewer for shared items.
@@ -66,11 +66,11 @@ function show(payload, stage){
   if(payload.text) h+='<p class="sfme-muted" style="white-space:pre-wrap">'+esc(payload.text)+'</p>';
   if(d.distance!=null||d.gain!=null||d.topSpeed!=null){
     h+='<div class="sfme-grid">'
-      +(d.distance!=null?'<div class="sfme-stat"><small>Distance</small><b>'+esc(d.distance)+' m</b></div>':'')
-      +(d.gain!=null?'<div class="sfme-stat"><small>Vertical</small><b>'+esc(d.gain)+' m</b></div>':'')
-      +(d.topSpeed!=null?'<div class="sfme-stat"><small>Top speed</small><b>'+esc(d.topSpeed)+' km/h</b></div>':'')
-      +(d.longestRun!=null?'<div class="sfme-stat"><small>Longest run</small><b>'+esc(d.longestRun)+' m</b></div>':'')
-      +(d.runs!=null?'<div class="sfme-stat"><small>Runs</small><b>'+esc(d.runs)+'</b></div>':'')
+      +(d.distance!=null?'<div class="sfme-stat"><small>'+esc(t('distance'))+'</small><b><bdi>'+esc(d.distance)+' m</bdi></b></div>':'')
+      +(d.gain!=null?'<div class="sfme-stat"><small>'+esc(t('vertical'))+'</small><b><bdi>'+esc(d.gain)+' m</bdi></b></div>':'')
+      +(d.topSpeed!=null?'<div class="sfme-stat"><small>'+esc(t('topSpeed'))+'</small><b><bdi>'+esc(d.topSpeed)+' km/h</bdi></b></div>':'')
+      +(d.longestRun!=null?'<div class="sfme-stat"><small>'+esc(t('longestRun'))+'</small><b><bdi>'+esc(d.longestRun)+' m</bdi></b></div>':'')
+      +(d.runs!=null?'<div class="sfme-stat"><small>'+esc(t('runs'))+'</small><b>'+esc(d.runs)+'</b></div>':'')
       +'</div>';
   }
   h+='<p class="sfme-note">'+esc(t('sharedBy'))+'</p></div>';
@@ -113,14 +113,14 @@ function showEnvelope(env){
   var dur=(env.total_duration_s!=null?env.total_duration_s:env.duration_s);
   if(type!=='trip'){
     h+='<div class="sfme-grid">'
-      +'<div class="sfme-stat"><small>'+esc(t('distance'))+'</small><b>'+esc(fmtDist(dist))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('vertical'))+'</small><b>'+(gain==null?'—':esc(Math.round(gain)+' m'))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('topSpeed'))+'</small><b>'+esc(fmtKmh(top))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('longestRun'))+'</small><b>'+esc(fmtDist(longest))+'</b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('distance'))+'</small><b><bdi>'+esc(fmtDist(dist))+'</bdi></b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('vertical'))+'</small><b>'+(gain==null?'—':'<bdi>'+esc(Math.round(gain)+' m')+'</bdi>')+'</b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('topSpeed'))+'</small><b><bdi>'+esc(fmtKmh(top))+'</bdi></b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('longestRun'))+'</small><b><bdi>'+esc(fmtDist(longest))+'</bdi></b></div>'
       +'<div class="sfme-stat"><small>'+esc(t('runs'))+'</small><b>'+(runs==null?'—':esc(String(runs)))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('skiTime'))+'</small><b>'+esc(fmtDur(skiT))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('liftTime'))+'</small><b>'+esc(fmtDur(liftT))+'</b></div>'
-      +'<div class="sfme-stat"><small>'+esc(t('duration'))+'</small><b>'+esc(fmtDur(dur))+'</b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('skiTime'))+'</small><b><bdi>'+esc(fmtDur(skiT))+'</bdi></b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('liftTime'))+'</small><b><bdi>'+esc(fmtDur(liftT))+'</bdi></b></div>'
+      +'<div class="sfme-stat"><small>'+esc(t('duration'))+'</small><b><bdi>'+esc(fmtDur(dur))+'</bdi></b></div>'
       +'</div>';
   }
   if(type==='route' && env.points){
@@ -132,7 +132,7 @@ function showEnvelope(env){
     else {
       h+='<table class="sfme-table"><tbody>';
       env.entries.forEach(function(e,i){
-        h+='<tr><td>'+esc(String(i+1))+'</td><td><b>'+esc(e.display_name||'')+'</b></td><td>'+esc(fmtDist(e.total_distance_m))+'</td><td>'+esc(fmtKmh(e.max_top_speed_ms))+'</td></tr>';
+        h+='<tr><td>'+esc(String(i+1))+'</td><td><b>'+esc(e.display_name||'')+'</b></td><td><bdi>'+esc(fmtDist(e.total_distance_m))+'</bdi></td><td><bdi>'+esc(fmtKmh(e.max_top_speed_ms))+'</bdi></td></tr>';
       });
       h+='</tbody></table>';
     }
@@ -162,6 +162,8 @@ function loadStageB(token){
   s.onload=query; s.onerror=function(){ fail(t('notfound')); };
   document.head.appendChild(s);
 }
+var hl=document.getElementById('shareHomeLink');
+if(hl) hl.textContent = lang()==='en' ? '← SnowForecast' : '→ SnowForecast';
 var d=qp('d'), s=qp('t')||qp('s');
 if(d){
   var raw=b64urlDecode(d), p=null;

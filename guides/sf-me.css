@@ -59,12 +59,24 @@ input[type=email]{direction:ltr;text-align:left}
 #sfShareMenu{position:fixed;inset:auto 0 0 0;z-index:60;background:var(--sf-surface);border-top:1px solid var(--sf-border);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:var(--sf-shadow);display:none}
 #sfShareMenu.open{display:block}
 #sfShareMenu .sfme-share-preview{unicode-bidi:plaintext;font-size:.9rem;line-height:1.6;white-space:pre-wrap;word-break:break-word;background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:12px;padding:10px;margin:8px 0}
-#sfAuthBox h3{margin:0 0 8px;font-size:1rem}
-#sfAuthBox .member{display:flex;align-items:center;gap:10px;padding:6px 0}
-#sfAuthBox .member .who{flex:1;min-width:0}
-#sfAuthBox .member .who b{display:block}
-#sfAuthBox .member .who small{color:var(--sf-text-2);font-size:.85rem;word-break:break-all}
-#sfAuthBox .sf-auth-avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sf-accent);color:var(--sf-accent-contrast);font-weight:900;font-size:1.2rem}
-#sfAuthBox .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
-#sfAuthBox .btn.block{flex:1}
-#sfAuthBox button:disabled{opacity:.55;cursor:not-allowed}
+#sfAuthBox h3,#sfGateAuthBox h3{margin:0 0 8px;font-size:1rem}
+#sfAuthBox .member,#sfGateAuthBox .member{display:flex;align-items:center;gap:10px;padding:6px 0}
+#sfAuthBox .member .who,#sfGateAuthBox .member .who{flex:1;min-width:0}
+#sfAuthBox .member .who b,#sfGateAuthBox .member .who b{display:block}
+#sfAuthBox .member .who small,#sfGateAuthBox .member .who small{color:var(--sf-text-2);font-size:.85rem;word-break:break-all}
+#sfAuthBox .sf-auth-avatar,#sfGateAuthBox .sf-auth-avatar{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sf-accent);color:var(--sf-accent-contrast);font-weight:900;font-size:1.2rem}
+#sfAuthBox .row,#sfGateAuthBox .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+#sfAuthBox .btn.block,#sfGateAuthBox .btn.block{flex:1}
+#sfAuthBox button:disabled,#sfGateAuthBox button:disabled{opacity:.55;cursor:not-allowed}
+/* Sign-in gate (recap.html): shown to guests / while auth resolves —
+   the recap app itself stays hidden until a user is signed in. */
+.sfme-gate{background:var(--sf-surface);border:1px solid var(--sf-border);border-radius:18px;box-shadow:var(--sf-shadow);padding:36px 20px 28px;margin:26px auto 12px;max-width:560px;text-align:center}
+.sfme-gate-icon{font-size:2.8rem;line-height:1;margin-bottom:12px}
+.sfme-gate h2{margin:0 0 10px;font-size:1.3rem}
+.sfme-gate p{color:var(--sf-text-2);font-size:.95rem;line-height:1.7;margin:0 auto 6px;max-width:480px}
+.sfme-gate-loading{font-size:1rem;color:var(--sf-text-2);padding:14px 0 4px}
+#sfGateAuthBox{margin-top:18px;text-align:start}
+#sfGateAuthBox .card{background:var(--sf-surface-2);border:1px solid var(--sf-border);border-radius:14px;padding:14px}
+#sfGateAuthBox .muted{color:var(--sf-text-2);font-size:.88rem;line-height:1.6}
+#sfGateAuthBox .btn{cursor:pointer;border:1px solid var(--sf-border);background:var(--sf-surface);color:var(--sf-text);border-radius:999px;padding:10px 14px;font-size:.9rem;font-weight:800;font-family:inherit;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#sfGateAuthBox .btn.primary{background:var(--sf-accent);color:var(--sf-accent-contrast);border-color:var(--sf-accent)}

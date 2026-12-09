@@ -270,8 +270,13 @@ function render(box){
     if(st) key += '|pend'+st.pending+'|on'+(st.online?'1':'0')+'|err'+(st.lastError?'1':'0')
       +'|tm'+(st.tablesMissing?'1':'0')+'|syn'+(st.lastSyncAt||0);
   }catch(e){}
-  if(key===boxRenderedFor) return; // already rendered for this state
+  // The key is also stamped on the element itself: a host page may
+  // rebuild its container (recap's friends view re-renders innerHTML),
+  // which replaces the box with a fresh, empty element under the same
+  // id — the module-level key alone would wrongly skip the redraw.
+  if(key===boxRenderedFor && box.__sfAuthKey===key) return; // already rendered for this state
   boxRenderedFor = key;
+  box.__sfAuthKey = key;
   var h = '<h3>'+esc(at('auth.title'))+'</h3>';
   if(!configured()){
     h += '<div class="card"><div class="member"><div class="who"><b>'+esc(at('auth.guest'))+'</b>'

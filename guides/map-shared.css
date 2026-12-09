@@ -35,6 +35,13 @@ body{margin:0;background:var(--sf-bg);color:var(--sf-text);
   box-shadow:var(--sf-shadow);padding:4px 8px;min-height:48px;}
 #topPill .back{flex:0 0 auto;text-decoration:none;color:var(--sf-text);font-size:18px;
   min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;}
+/* The back chevron glyph (‹) is a static character: in RTL "back" points
+   right, so mirror it. LTR keeps the original glyph. */
+[dir="rtl"] #topPill .back{transform:scaleX(-1);}
+/* Leaflet popup close button sits at the physical right in Leaflet's CSS;
+   in RTL it belongs at the inline-end (left). Leaflet map chrome itself
+   (tiles, markers, attribution) is NOT mirrored — only this button. */
+[dir="rtl"] .leaflet-popup-close-button{right:auto!important;left:0;padding:4px 0 0 4px;}
 #topPill .resort{flex:1;min-width:0;font-weight:700;font-size:16px;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;text-align:start;}
 #topPill .pillbtn{flex:0 0 auto;min-width:48px;min-height:48px;border:1px solid var(--sf-border);
@@ -167,6 +174,14 @@ button.chip{cursor:pointer;font-family:inherit;}
   font-size:16px;min-height:48px;padding:8px 10px;border:1px solid var(--sf-border);
   border-radius:10px;background:var(--sf-input-bg);color:var(--sf-text);width:100%;box-sizing:border-box;}
 #sheet button{font-size:15px;min-height:48px;}
+/* Input direction: the destination search holds Hebrew placeholders but
+   French place names — let the field direction follow its first strong
+   character (plaintext) so a Latin query gets an LTR field and a Hebrew
+   one an RTL field. Pure-LTR data (coordinates, pasted links) is always
+   LTR: in an RTL field the punctuation of a URL / a negative coordinate
+   would jump around. */
+#sheet #search,#sheet #friendLink{unicode-bidi:plaintext;}
+#sheet input[type=number]{direction:ltr;text-align:left;}
 #sheet .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
 #sheet .tabs button{flex:1;min-height:48px;border:1px solid var(--sf-border);border-radius:10px;
   background:var(--sf-surface-2);color:var(--sf-text);cursor:pointer;padding:6px 8px;}

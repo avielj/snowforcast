@@ -1001,7 +1001,7 @@ var Friends = (function(){
     var d=distFromStart(f);
     var h='<div class="card"><h3>'+esc(f.name||t('friend'))+'</h3>';
     h+='<p class="muted">'+esc(ageLine(f));
-    if(f.acc!=null) h+=' · ±'+Math.round(f.acc)+' m';
+    if(f.acc!=null) h+=' · <bdi>±'+Math.round(f.acc)+' m</bdi>';
     h+='</p>';
     if(isFar(f)) h+='<p class="warn">'+esc(tf('friends.farPoint',{resort:cfg.resortName||cfg.slug}))+'</p>';
     h+='<div class="row"><button class="btn primary" data-act="route" data-id="'+esc(f.id)+'">'+esc(tf('friends.routeTo',{name:f.name||t('friend')}))+'</button>'

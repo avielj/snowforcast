@@ -243,14 +243,14 @@ if(window.GuideI18n)GuideI18n.init(window.GUIDE_STR);
       var total=days.reduce(function(s,x){return s+daySnow(x);},0);
       days.forEach(function(x){['am','pm','night'].forEach(function(p){if(x[p]&&x[p].temperature!=null)temps.push(num(x[p].temperature));});if(x.temp_min!=null)temps.push(num(x.temp_min));if(x.temp_max!=null)temps.push(num(x.temp_max));});
       days.forEach(function(x){var s=daySnow(x);if(s>bestSnow){bestSnow=s;best={day:x.name||x.date||'',snow:s,elev:e};}});
-      html+='<div class="live-cell"><div class="label">'+GuideI18n.t('live.'+e)+' · '+ELEV[e][1]+'</div><div class="v">'+(Math.round(total*10)/10)+' cm</div><div class="n">'+GuideI18n.t('live.snow')+' · '+days.length+' '+GuideI18n.t('live.days')+'</div></div>';
+      html+='<div class="live-cell"><div class="label">'+GuideI18n.t('live.'+e)+' · '+ELEV[e][1]+'</div><div class="v"><bdi>'+(Math.round(total*10)/10)+' cm</bdi></div><div class="n">'+GuideI18n.t('live.snow')+' · '+days.length+' '+GuideI18n.t('live.days')+'</div></div>';
     });
     document.getElementById('live-grid').innerHTML=html;
     var note='';
     if(best)note=GuideI18n.t('live.window')+': <b>'+esc(best.day)+'</b> — '+bestSnow+' '+GuideI18n.t('live.cm')+' ('+GuideI18n.t('live.'+best.elev)+'). ';
-    if(temps.length)note+=GuideI18n.t('live.temp')+': '+Math.round(Math.min.apply(null,temps))+'° '+GuideI18n.t('live.to')+' '+Math.round(Math.max.apply(null,temps))+'°.';
+    if(temps.length)note+=GuideI18n.t('live.temp')+': <bdi>'+Math.round(Math.min.apply(null,temps))+'°</bdi> '+GuideI18n.t('live.to')+' <bdi>'+Math.round(Math.max.apply(null,temps))+'°</bdi>.';
     var upd=(R.bot&&R.bot.last_updated)||(R.top&&R.top.last_updated)||'';
-    if(upd)note+=' '+GuideI18n.t('live.updated')+': '+esc(upd.slice(0,16).replace('T',' '))+'.';
+    if(upd)note+=' '+GuideI18n.t('live.updated')+': <bdi>'+esc(upd.slice(0,16).replace('T',' '))+'</bdi>.';
     document.getElementById('live-note').innerHTML=note;
   }
   document.addEventListener('guide-lang', function(){ if(lastAll) renderLive(lastAll); });

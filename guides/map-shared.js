@@ -121,8 +121,7 @@ he:{
   'auth.notConfigured':'התחברות וסנכרון עדיין לא הוגדרו. כדי להפעיל אותם, מלאו את ה־URL וה־anon key ב־supabase-config.js.',
   'auth.unavailable':'החיבור ל־Supabase לא זמין כרגע — ממשיכים כאורח, הכל נשמר מקומית.',
   'auth.loading':'טוען את החשבון…',
-  'auth.signInGoogle':'התחברות עם Google', 'auth.signInApple':'התחברות עם Apple',
-  'auth.appleNotEnabled':'כניסה עם Apple עדיין לא הופעלה בפרויקט — תיפתח כשתופעל בדשבורד (דורש חשבון Apple Developer). בינתיים הכניסה עם Google עובדת.',
+  'auth.signInGoogle':'התחברות עם Google',
   'auth.signInNote':'התחברות מאפשרת סנכרון טיולים, שיתוף מיקום והקלטות בין מכשירים — רק עם חברי הטיול שלכם.',
   'auth.signedInAs':'מחובר כ־', 'auth.signOut':'התנתקות',
   'auth.syncOff':'סנכרון כבוי', 'auth.syncPending':'ממתינים לסנכרון: {n}',
@@ -234,8 +233,7 @@ en:{
   'auth.notConfigured':'Sign-in and sync are not set up yet. To enable them, fill in the URL and anon key in supabase-config.js.',
   'auth.unavailable':'Could not reach Supabase right now — continuing as a guest, everything stays local.',
   'auth.loading':'Loading account…',
-  'auth.signInGoogle':'Sign in with Google', 'auth.signInApple':'Sign in with Apple',
-  'auth.appleNotEnabled':'Sign in with Apple is not enabled in the project yet — it will work once it is enabled in the dashboard (needs a paid Apple Developer account). Google sign-in works in the meantime.',
+  'auth.signInGoogle':'Sign in with Google',
   'auth.signInNote':'Signing in syncs trips, shared positions and tracks across devices — only with your trip members.',
   'auth.signedInAs':'Signed in as ', 'auth.signOut':'Sign out',
   'auth.syncOff':'Sync off', 'auth.syncPending':'Waiting to sync: {n}',
@@ -442,11 +440,24 @@ var Rec = (function(){
     return track;
   }
   function computeStats(points, startTs, endTs){
+    // CANONICAL longestRun rule lives in sf-stats.js (computeTrackStats):
+    // longestRun is the longest DESCENT segment (net altitude change
+    // <= -20 m) when altitude data exists; without altitude it falls
+    // back to the longest continuous-movement segment. A segment ends
+    // on a stop (>=60 s with speed < 0.5 m/s) or a gap > 180 s. This
+    // function mirrors that rule exactly — keep the two in sync, with
+    // sf-stats.js as the source of truth.
     var st = { distance:0, duration: Math.max(0,(endTs-startTs)/1000), gain:0, loss:0, topSpeed:0, longestRun:0, n: points.length };
     if(points.length<2) return st;
     var hasAlt = points.some(function(p){ return p.alt!=null; });
-    var runStart = 0, runDist = 0, runGain = 0;
-    var lastMoveTs = points[0].t;
+    var segDist=0, segAltStart=null, segAltEnd=null, longestDesc=0, longestSeg=0;
+    function closeSegment(){
+      if(segDist>longestSeg) longestSeg = segDist;
+      if(segAltStart!=null && segAltEnd!=null && (segAltEnd-segAltStart)<=-20){
+        if(segDist>longestDesc) longestDesc = segDist;
+      }
+      segDist=0; segAltStart=null; segAltEnd=null;
+    }
     for(var i=1;i<points.length;i++){
       var a=points[i-1], b=points[i];
       var d = haversine([a.lat,a.lon],[b.lat,b.lon]);
@@ -457,16 +468,18 @@ var Rec = (function(){
       if(hasAlt && a.alt!=null && b.alt!=null){
         var dh = b.alt-a.alt; if(dh>0) st.gain+=dh; else st.loss-=dh;
       }
-      // longest continuous run: break on a stop (>=60s with speed <0.5 m/s) or a gap >180s
       var stopped = (spd<0.5 && dt>=60) || dt>180;
       if(stopped){
-        if(runDist>st.longestRun) st.longestRun = runDist;
-        runStart=i; runDist=0; runGain=0;
-      } else { runDist += d; if(hasAlt && a.alt!=null && b.alt!=null && b.alt<a.alt) runGain += (a.alt-b.alt); }
-      if(spd>=0.5) lastMoveTs = b.t;
+        closeSegment();
+      } else {
+        if(segAltStart==null && a.alt!=null) segAltStart=a.alt;
+        if(b.alt!=null) segAltEnd=b.alt;
+        segDist += d;
+      }
     }
-    if(runDist>st.longestRun) st.longestRun = runDist;
-    if(!hasAlt){ st.gain=null; st.loss=null; }
+    closeSegment();
+    if(hasAlt){ st.longestRun = longestDesc; }
+    else { st.gain=null; st.loss=null; st.longestRun = longestSeg; }
     return st;
   }
 

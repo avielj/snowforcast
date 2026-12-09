@@ -28,17 +28,22 @@
   <p class="sfme-muted" data-i18n="r2">ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — הכל מההקלטות במכשיר הזה. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.</p>
   <div class="sfme-tabs" role="tablist">
     <button data-view="days" aria-pressed="true" data-i18n="r3">📅 ימים</button>
-    <button data-view="vacations" aria-pressed="false" data-i18n="r4">🏔️ חופשות ולוח</button>
+    <button data-view="vacations" aria-pressed="false" data-i18n="r4">🏔️ חופשות</button>
+    <button data-view="board" aria-pressed="false" data-i18n="r6">🏆 לוח תוצאות</button>
     <button data-view="friends" aria-pressed="false" data-i18n="r5">👥 חברים</button>
   </div>
 
   <section id="view-days"></section>
   <section id="view-vacations" hidden></section>
+  <section id="view-board" hidden></section>
   <section id="view-friends" hidden></section>
+  <footer style="margin-top:32px;border-top:1px solid var(--sf-border);padding-top:18px">
+    <a href="/guides/privacy" data-i18n="r7">מדיניות פרטיות</a>
+  </footer>
 </main>
 <script>
 /* R_STR — recap.html strings (GuideI18n applies data-i18n). */
-window.GUIDE_STR={"he": {"r1": "הסיכומים שלי 📊", "r2": "ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — הכל מההקלטות במכשיר הזה. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.", "r3": "📅 ימים", "r4": "🏔️ חופשות ולוח", "r5": "👥 חברים", "title": "סיכומי גלישה — SnowForecast", "description": "סיכומי גלישה, חופשות, לוח תוצאות פרטי וניהול חברים — SnowForecast."}, "en": {"r1": "My recaps 📊", "r2": "Ski days, vacations, a private leaderboard and friends — all from the tracks on this device. Nothing is shared out without an explicit tap from you.", "r3": "📅 Days", "r4": "🏔️ Vacations & board", "r5": "👥 Friends", "title": "Ski recaps — SnowForecast", "description": "Ski recaps, vacations, a private leaderboard and friends management — SnowForecast."}};
+window.GUIDE_STR={"he": {"r1": "הסיכומים שלי 📊", "r2": "ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — הכל מההקלטות במכשיר הזה. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.", "r3": "📅 ימים", "r4": "🏔️ חופשות", "r5": "👥 חברים", "r6": "🏆 לוח תוצאות", "r7": "מדיניות פרטיות", "title": "סיכומי גלישה — SnowForecast", "description": "סיכומי גלישה, חופשות, לוח תוצאות פרטי וניהול חברים — SnowForecast."}, "en": {"r1": "My recaps 📊", "r2": "Ski days, vacations, a private leaderboard and friends — all from the tracks on this device. Nothing is shared out without an explicit tap from you.", "r3": "📅 Days", "r4": "🏔️ Vacations", "r5": "👥 Friends", "r6": "🏆 Leaderboard", "r7": "Privacy policy", "title": "Ski recaps — SnowForecast", "description": "Ski recaps, vacations, a private leaderboard and friends management — SnowForecast."}};
 if(window.GuideI18n)GuideI18n.init(window.GUIDE_STR);
 (function(){
 'use strict';
@@ -49,8 +54,9 @@ var state={tracks:[], days:[], vacations:[], view:'days', boards:{}};
 function showView(v){
   state.view=v;
   document.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-view')===v?'true':'false'); });
-  ['days','vacations','friends'].forEach(function(x){ document.getElementById('view-'+x).hidden = (x!==v); });
+  ['days','vacations','board','friends'].forEach(function(x){ document.getElementById('view-'+x).hidden = (x!==v); });
   if(v==='vacations') renderVacations();
+  if(v==='board') renderBoardView();
   if(v==='friends') renderFriends();
 }
 document.querySelectorAll('[data-view]').forEach(function(b){
@@ -94,9 +100,43 @@ function bindDayButtons(root){
   });
 }
 
-/* ---------- vacations + leaderboard ---------- */
+/* ---------- vacations (leaderboard lives in its own tab) ---------- */
 function renderVacations(){
   var el=document.getElementById('view-vacations');
+  var h='';
+  if(!state.vacations.length){
+    h+='<div class="sfme-card"><p class="sfme-muted">'+R.esc(R.t('rec.noTracks'))+'</p></div>';
+    el.innerHTML=h; return;
+  }
+  state.vacations.forEach(function(vac){
+    h+='<div class="sfme-card" data-vac="'+vac.id+'"><h2>'+R.esc(vac.name)+'</h2>'
+      +'<p class="sfme-muted">'+R.esc(vac.startDate)+' – '+R.esc(vac.endDate)+' · '+R.esc(vac.totals.days)+' '+R.esc(R.t('rec.vacDays'))+'</p>'
+      +R.statGrid({distance:vac.totals.distance, gain:vac.totals.gain, topSpeed:vac.totals.topSpeed,
+          longestRun:vac.totals.longestRun, runs:vac.totals.runs, skiTime:vac.totals.skiTime,
+          liftTime:vac.totals.liftTime, duration:vac.totals.duration})
+      +'<div class="sfme-row">'
+      +'<button class="sfme-btn" data-act="rename-vac" data-vac="'+vac.id+'">'+R.esc(R.t('rec.rename'))+'</button>'
+      +'<button class="sfme-btn" data-act="share-vac" data-vac="'+vac.id+'">↗️ Share</button>'
+      +'</div></div>';
+  });
+  el.innerHTML=h;
+  el.querySelectorAll('[data-act]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var vac=state.vacations.find(function(x){ return x.id===b.getAttribute('data-vac'); });
+      if(!vac) return;
+      var act=b.getAttribute('data-act');
+      if(act==='share-vac'){ SH.shareVacation(vac); }
+      else if(act==='rename-vac'){
+        var name=prompt(lang()==='en'?'Vacation name:':'שם החופשה:', vac.customName||vac.name);
+        if(name!=null){ V.setName(vac.id, name); reload(); }
+      }
+    });
+  });
+}
+
+/* ---------- leaderboard tab ---------- */
+function renderBoardView(){
+  var el=document.getElementById('view-board');
   var opt=R.getOptIn();
   var h='<div class="sfme-card"><h2>'+R.esc(R.t('rec.shareStatsOptIn'))+'</h2>'
     +'<p class="sfme-muted">'+R.esc(R.t('rec.shareStatsNote'))+'</p>'
@@ -109,30 +149,12 @@ function renderVacations(){
   }
   state.vacations.forEach(function(vac){
     h+='<div class="sfme-card" data-vac="'+vac.id+'"><h2>'+R.esc(vac.name)+'</h2>'
-      +'<p class="sfme-muted">'+R.esc(vac.startDate)+' – '+R.esc(vac.endDate)+' · '+R.esc(vac.totals.days)+' '+R.esc(R.t('rec.vacDays'))+'</p>'
-      +R.statGrid({distance:vac.totals.distance, gain:vac.totals.gain, topSpeed:vac.totals.topSpeed,
-          longestRun:vac.totals.longestRun, runs:vac.totals.runs, skiTime:vac.totals.skiTime,
-          liftTime:vac.totals.liftTime, duration:vac.totals.duration})
-      +'<div class="sfme-row">'
-      +'<button class="sfme-btn" data-act="rename-vac" data-vac="'+vac.id+'">'+R.esc(R.t('rec.rename'))+'</button>'
-      +'<button class="sfme-btn" data-act="share-vac" data-vac="'+vac.id+'">↗️ Share</button>'
-      +'<button class="sfme-btn" data-act="board-vac" data-vac="'+vac.id+'">'+R.esc(R.t('rec.cumulative'))+'</button>'
-      +'</div><div data-board="'+vac.id+'"></div></div>';
+      +'<p class="sfme-muted">'+R.esc(vac.startDate)+' – '+R.esc(vac.endDate)+'</p>'
+      +'<div data-board="'+vac.id+'"></div></div>';
   });
   el.innerHTML=h;
   bindOptIn(el);
-  el.querySelectorAll('[data-act]').forEach(function(b){
-    b.addEventListener('click', function(){
-      var vac=state.vacations.find(function(x){ return x.id===b.getAttribute('data-vac'); });
-      if(!vac) return;
-      var act=b.getAttribute('data-act');
-      if(act==='share-vac'){ SH.shareVacation(vac); }
-      else if(act==='rename-vac'){
-        var name=prompt(lang()==='en'?'Vacation name:':'שם החופשה:', vac.customName||vac.name);
-        if(name!=null){ V.setName(vac.id, name); reload(); }
-      } else if(act==='board-vac'){ renderBoard(vac); }
-    });
-  });
+  state.vacations.forEach(function(vac){ renderBoard(vac); });
 }
 function bindOptIn(el){
   var btn=el.querySelector('#optInToggle'); if(!btn) return;
@@ -146,7 +168,7 @@ function bindOptIn(el){
     } else {
       if(st) st.textContent=R.t('rec.shareOff');
     }
-    renderVacations();
+    renderBoardView();
   });
 }
 function renderBoard(vac){
@@ -305,12 +327,13 @@ function reload(){
     state.vacations=V.buildVacations(state.tracks, state.days, lang());
     renderDays();
     if(state.view==='vacations') renderVacations();
+    if(state.view==='board') renderBoardView();
     if(state.view==='friends') renderFriends();
   });
 }
 document.addEventListener('guide-lang', function(){ reload(); });
 var v0=qp('view');
-if(v0==='friends'||v0==='vacations') showView(v0);
+if(v0==='friends'||v0==='vacations'||v0==='board') showView(v0);
 reload();
 })();
 </script>

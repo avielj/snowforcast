@@ -1,4 +1,4 @@
-/* sf-auth.js — SnowForecast Supabase Auth (Google / Apple sign-in).
+/* sf-auth.js — SnowForecast Supabase Auth (Google sign-in only).
    Guest-first by design: if guides/supabase-config.js is empty (or the
    Supabase CDN is unreachable), the app runs exactly as today in guest
    mode — local-only data, no errors, no network calls. Nothing here
@@ -18,9 +18,10 @@
      SFAuth.isSignedIn()            -> bool
      SFAuth.getUser()               -> {id, email, name} | null
      SFAuth.getClient()             -> supabase client | null
-     SFAuth.signIn('google'|'apple')-> Promise<{ok, reason?}> (OAuth
-                                      redirect; 'provider-disabled' when
-                                      the provider is off in the dashboard)
+     SFAuth.signIn()                -> Promise<{ok, reason?}> (Google
+                                      OAuth redirect; 'provider-disabled'
+                                      when the provider is off in the
+                                      dashboard)
      SFAuth.signOut()               -> Promise<{ok}>
      SFAuth.onAuthChange(cb)        -> cb(user|null) on every auth change
      SFAuth.render([el])            -> (re)render the account card into
@@ -45,8 +46,7 @@ he:{
   'auth.unavailable':'החיבור ל־Supabase לא זמין כרגע — ממשיכים כאורח, הכל נשמר מקומית.',
   'auth.loading':'טוען את החשבון…',
   'auth.signInGoogle':'התחברות עם Google',
-  'auth.signInApple':'התחברות עם Apple',
-  'auth.appleNotEnabled':'כניסה עם Apple עדיין לא הופעלה בפרויקט — תיפתח כשתופעל בדשבורד (דורש חשבון Apple Developer). בינתיים הכניסה עם Google עובדת.',
+  'auth.privacyPolicy':'מדיניות פרטיות',
   'auth.signInNote':'התחברות מאפשרת סנכרון טיולים, שיתוף מיקום והקלטות בין מכשירים — רק עם חברי הטיול שלכם.',
   'auth.signedInAs':'מחובר כ־',
   'auth.signOut':'התנתקות',
@@ -67,8 +67,7 @@ en:{
   'auth.unavailable':'Could not reach Supabase right now — continuing as a guest, everything stays local.',
   'auth.loading':'Loading account…',
   'auth.signInGoogle':'Sign in with Google',
-  'auth.signInApple':'Sign in with Apple',
-  'auth.appleNotEnabled':'Sign in with Apple is not enabled in the project yet — it will work once it is enabled in the dashboard (needs a paid Apple Developer account). Google sign-in works in the meantime.',
+  'auth.privacyPolicy':'Privacy policy',
   'auth.signInNote':'Signing in syncs trips, shared positions and tracks across devices — only with your trip members.',
   'auth.signedInAs':'Signed in as ',
   'auth.signOut':'Sign out',
@@ -186,7 +185,7 @@ function createClient(){
    manages the provider server-side. signInWithOAuth redirects to
    Supabase, which returns to redirectTo() below (the current map page).
    That requires, in the dashboard (parallel task, see SETUP.md §2):
-     - Google / Apple provider enabled with its own client credentials;
+     - Google provider enabled with its own client credentials;
      - the Supabase callback URL registered at the provider:
        https://zryunaixiaxlxedlvlyv.supabase.co/auth/v1/callback
      - Site URL https://snowforcast.vercel.app and Redirect URLs
@@ -197,19 +196,20 @@ function createClient(){
 function redirectUrl(){
   try{ return location.origin + location.pathname; }catch(e){ return ''; }
 }
-function signIn(provider){
+function signIn(){
+  // Google is the only sign-in provider.
   if(!client || !client.auth || !client.auth.signInWithOAuth) return Promise.resolve({ok:false, reason:'no-client'});
-  return client.auth.signInWithOAuth({ provider:provider,
+  return client.auth.signInWithOAuth({ provider:'google',
     options:{ redirectTo:redirectUrl() } }).then(function(res){
     if(res && res.error){
       var msg = String((res.error && res.error.message) || '');
-      if(/not enabled/i.test(msg)) return {ok:false, reason:'provider-disabled', provider:provider};
+      if(/not enabled/i.test(msg)) return {ok:false, reason:'provider-disabled', provider:'google'};
       return {ok:false, reason:'oauth-error'};
     }
     return {ok:true};
   }).catch(function(e){
     var msg = String((e && e.message) || '');
-    if(/not enabled/i.test(msg)) return {ok:false, reason:'provider-disabled', provider:provider};
+    if(/not enabled/i.test(msg)) return {ok:false, reason:'provider-disabled', provider:'google'};
     return {ok:false, reason:'oauth-error'};
   });
 }
@@ -274,14 +274,6 @@ function render(box){
     h += '<div class="card"><div class="member"><div class="who"><b>'+esc(at('auth.guest'))+'</b>'
       + '<small>'+esc(at('auth.guestNote'))+'</small></div></div>'
       + '<div class="row"><button class="btn primary block" data-auth="google">'+esc(at('auth.signInGoogle'))+'</button></div>'
-      // Apple is NOT enabled in the Supabase project yet (needs a paid
-      // Apple Developer account + Services ID / key in the dashboard).
-      // The button stays visible but disabled, with a plain note, so
-      // nobody taps into a dead end. To switch it on once the provider
-      // is enabled: remove `disabled` below (signIn('apple') already
-      // works — see signInWithOAuth in sf-auth.js).
-      + '<div class="row"><button class="btn block" data-auth="apple" disabled>'+esc(at('auth.signInApple'))+'</button></div>'
-      + '<p class="muted">'+esc(at('auth.appleNotEnabled'))+'</p>'
       + '<p class="muted">'+esc(at('auth.signInNote'))+'</p>'
       // L3: on a page without SF.toast a sign-in failure was silent.
       // The error is rendered in the card itself (toast as well, when
@@ -296,17 +288,20 @@ function render(box){
       + '<button class="btn" data-auth="signout">'+esc(at('auth.signOut'))+'</button></div>'
       + syncLine() + '</div>';
   }
+  // Privacy policy link — visible in the account box on every state
+  // (guest / signed in), next to the sign-in / sign-out controls.
+  h += '<p class="muted"><a href="/guides/privacy">'+esc(at('auth.privacyPolicy'))+'</a></p>';
   box.innerHTML = h;
   box.querySelectorAll('[data-auth]').forEach(function(b){
     b.addEventListener('click', function(){
       var kind = b.getAttribute('data-auth');
       if(kind==='signout'){ signOut(); return; }
-      signIn(kind).then(function(r){
+      signIn().then(function(r){
         if(!r.ok){
           // Shown in the card (see render) AND as a toast when the
           // page provides one — never silent on either kind of page.
           lastSignInError = (r.reason==='provider-disabled')
-            ? at('auth.providerDisabled',{provider:kind==='apple'?'Apple':'Google'})
+            ? at('auth.providerDisabled',{provider:'Google'})
             : at('auth.signInError');
           boxRenderedFor=''; render();
           if(window.SF && SF.toast) SF.toast(lastSignInError, true);

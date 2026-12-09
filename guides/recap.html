@@ -10,6 +10,7 @@
 <script src="guide-i18n.js"></script>
 <script src="supabase-config.js"></script>
 <script src="sf-auth.js"></script>
+<script src="sf-sync.js"></script>
 <script src="sf-stats.js"></script>
 <script src="sf-vacations.js"></script>
 <script src="sf-recap.js"></script>
@@ -25,7 +26,17 @@
     <div class="segToggle" role="group" aria-label="Language / שפה" style="display:flex;border:1px solid var(--sf-border);border-radius:999px;overflow:hidden;flex:none"><button data-lang-seg data-lang="he" aria-pressed="true" onclick="GuideI18n.setLang('he')" style="border:0;padding:6px 12px;min-height:44px;background:transparent;color:var(--sf-text);font-weight:700;cursor:pointer">HE</button><button data-lang-seg data-lang="en" aria-pressed="false" onclick="GuideI18n.setLang('en')" style="border:0;padding:6px 12px;min-height:44px;background:transparent;color:var(--sf-text);font-weight:700;cursor:pointer">EN</button></div>
   </div>
   <h1 style="margin:0 0 6px" data-i18n="r1">הסיכומים שלי 📊</h1>
-  <p class="sfme-muted" data-i18n="r2">ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — הכל מההקלטות במכשיר הזה. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.</p>
+  <p class="sfme-muted" data-i18n="r2">ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — נשמרים בחשבון שלכם ומסונכרנים בין המכשירים. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.</p>
+  <div id="sfGate" hidden>
+    <div class="sfme-gate">
+      <div class="sfme-gate-icon" aria-hidden="true">🔒</div>
+      <h2 data-i18n="g1">הסיכומים שלי — רק למחוברים</h2>
+      <p data-i18n="g2">ימי הגלישה, החופשות, לוח התוצאות והחברים שלכם נשמרים בחשבון ומסונכרנים בין המכשירים. התחברו עם Google כדי לראות אותם — הם פרטיים ורק אתם רואים אותם.</p>
+      <p class="sfme-gate-loading" id="sfGateLoading" data-i18n="g0">טוען…</p>
+      <div id="sfGateAuthBox" hidden></div>
+    </div>
+  </div>
+  <div id="sfRecapApp" hidden>
   <div class="sfme-tabs" role="tablist">
     <button data-view="days" aria-pressed="true" data-i18n="r3">📅 ימים</button>
     <button data-view="vacations" aria-pressed="false" data-i18n="r4">🏔️ חופשות</button>
@@ -37,19 +48,20 @@
   <section id="view-vacations" hidden></section>
   <section id="view-board" hidden></section>
   <section id="view-friends" hidden></section>
+  </div>
   <footer style="margin-top:32px;border-top:1px solid var(--sf-border);padding-top:18px">
     <a href="/guides/privacy" data-i18n="r7">מדיניות פרטיות</a>
   </footer>
 </main>
 <script>
 /* R_STR — recap.html strings (GuideI18n applies data-i18n). */
-window.GUIDE_STR={"he": {"r1": "הסיכומים שלי 📊", "r2": "ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — הכל מההקלטות במכשיר הזה. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.", "r3": "📅 ימים", "r4": "🏔️ חופשות", "r5": "👥 חברים", "r6": "🏆 לוח תוצאות", "r7": "מדיניות פרטיות", "title": "סיכומי גלישה — SnowForecast", "description": "סיכומי גלישה, חופשות, לוח תוצאות פרטי וניהול חברים — SnowForecast."}, "en": {"r1": "My recaps 📊", "r2": "Ski days, vacations, a private leaderboard and friends — all from the tracks on this device. Nothing is shared out without an explicit tap from you.", "r3": "📅 Days", "r4": "🏔️ Vacations", "r5": "👥 Friends", "r6": "🏆 Leaderboard", "r7": "Privacy policy", "title": "Ski recaps — SnowForecast", "description": "Ski recaps, vacations, a private leaderboard and friends management — SnowForecast."}};
+window.GUIDE_STR={"he": {"r1": "הסיכומים שלי 📊", "r2": "ימי גלישה, חופשות, לוח תוצאות פרטי וחברים — נשמרים בחשבון שלכם ומסונכרנים בין המכשירים. שום דבר לא משותף החוצה בלי לחיצה מפורשת שלכם.", "r3": "📅 ימים", "r4": "🏔️ חופשות", "r5": "👥 חברים", "r6": "🏆 לוח תוצאות", "r7": "מדיניות פרטיות", "g0": "טוען…", "g1": "הסיכומים שלי — רק למחוברים", "g2": "ימי הגלישה, החופשות, לוח התוצאות והחברים שלכם נשמרים בחשבון ומסונכרנים בין המכשירים. התחברו עם Google כדי לראות אותם — הם פרטיים ורק אתם רואים אותם.", "title": "סיכומי גלישה — SnowForecast", "description": "סיכומי גלישה, חופשות, לוח תוצאות פרטי וניהול חברים — SnowForecast."}, "en": {"r1": "My recaps 📊", "r2": "Ski days, vacations, a private leaderboard and friends — stored in your account and synced across your devices. Nothing is shared out without an explicit tap from you.", "r3": "📅 Days", "r4": "🏔️ Vacations", "r5": "👥 Friends", "r6": "🏆 Leaderboard", "r7": "Privacy policy", "g0": "Loading…", "g1": "My recaps — sign-in required", "g2": "Your ski days, vacations, leaderboard and friends are stored in your account and synced across your devices. Sign in with Google to see them — they are private and only you can see them.", "title": "Ski recaps — SnowForecast", "description": "Ski recaps, vacations, a private leaderboard and friends management — SnowForecast."}};
 if(window.GuideI18n)GuideI18n.init(window.GUIDE_STR);
 (function(){
 'use strict';
 var R = window.SFRecap, V = window.SFVacations, F = window.SFFriends, SH = window.SFShare;
 var lang=function(){ return (document.documentElement.getAttribute('lang')||'he').indexOf('en')===0?'en':'he'; };
-var state={tracks:[], days:[], vacations:[], view:'days', boards:{}};
+var state={tracks:[], days:[], vacations:[], view:'days', boards:{}, dataSource:'local'};
 
 function showView(v){
   state.view=v;
@@ -57,7 +69,19 @@ function showView(v){
   ['days','vacations','board','friends'].forEach(function(x){ document.getElementById('view-'+x).hidden = (x!==v); });
   if(v==='vacations') renderVacations();
   if(v==='board') renderBoardView();
-  if(v==='friends') renderFriends();
+  if(v==='friends'){ renderFriends(); refreshFriendsFromServer(); }
+}
+/* Friends live in the account DB: every time the friends tab is opened
+   (while signed in), pull the server list first, then re-render. The
+   local cache renders instantly; the server copy replaces it. */
+var friendsRefreshing=false;
+function refreshFriendsFromServer(){
+  if(friendsRefreshing || !window.SFFriends || !SFFriends.refreshFromServer) return;
+  if(!window.SFAuth || !SFAuth.getUser || !SFAuth.getUser()) return;
+  friendsRefreshing=true;
+  Promise.resolve().then(function(){ return SFFriends.refreshFromServer(); })
+    .then(function(){ friendsRefreshing=false; if(state.view==='friends') renderFriends(); })
+    .catch(function(){ friendsRefreshing=false; });
 }
 document.querySelectorAll('[data-view]').forEach(function(b){
   b.addEventListener('click', function(){ showView(b.getAttribute('data-view')); });
@@ -67,11 +91,15 @@ function qp(name){ try{ var m=location.search.match(new RegExp('[?&]'+name+'=([^
 /* ---------- days view ---------- */
 function renderDays(){
   var el=document.getElementById('view-days');
+  /* Server mode: no note. Local fallback (server unreachable): an
+     honest note that days from other devices may be missing. The old
+     rec.localOnly note is gone — guests never reach this screen. */
+  var h = state.dataSource==='local'
+    ? '<p class="sfme-note">'+R.esc(R.t('rec.offlineLocal'))+'</p>' : '';
   if(!state.days.length){
-    el.innerHTML='<div class="sfme-card"><p class="sfme-muted">'+R.esc(R.t('rec.noTracks'))+'</p></div>';
+    el.innerHTML=h+'<div class="sfme-card"><p class="sfme-muted">'+R.esc(R.t('rec.noTracks'))+'</p></div>';
     return;
   }
-  var h='<p class="sfme-note">'+R.esc(R.t('rec.localOnly'))+'</p>';
   state.days.forEach(function(d){ h+=R.dayCard(d); });
   el.innerHTML=h;
   bindDayButtons(el);
@@ -87,7 +115,31 @@ function bindDayButtons(root){
       var act=b.getAttribute('data-act');
       if(act==='detail'){
         var box=root.querySelector('[data-detail="'+day+'"]');
-        if(box){ box.hidden=!box.hidden; if(!box.hidden) box.innerHTML=R.detailHtml(d); bindDayButtons(box); }
+        if(box){
+          var willShow=box.hidden;
+          box.hidden=!box.hidden;
+          if(willShow){
+            if((!d.tracks || !d.tracks.length) && d.server && R.fetchDayRecordings){
+              /* Server day with no local tracks: fetch the day's
+                 recordings from the server, then show the detail. */
+              box.innerHTML='<p class="sfme-note">…</p>';
+              R.fetchDayRecordings(d.date, d.resort).then(function(trs){
+                if(box.hidden) return;
+                if(trs && trs.length){
+                  d.tracks=trs;
+                  d.topTrack=trs.slice().sort(function(a,b){ return (b.stats.topSpeed||0)-(a.stats.topSpeed||0); })[0]||null;
+                  box.innerHTML=R.detailHtml(d);
+                } else {
+                  box.innerHTML='<p class="sfme-muted">'+R.esc(R.t('rec.noTrackData'))+'</p>';
+                }
+                bindDayButtons(box);
+              });
+            } else {
+              box.innerHTML=R.detailHtml(d);
+            }
+          }
+          bindDayButtons(box);
+        }
       } else if(act==='share-day'){ SH.shareDay(d); }
       else if(act==='card-day'){
         SH.dayCardPNG(d, d.resort).then(function(blob){
@@ -128,7 +180,11 @@ function renderVacations(){
       if(act==='share-vac'){ SH.shareVacation(vac); }
       else if(act==='rename-vac'){
         var name=prompt(lang()==='en'?'Vacation name:':'שם החופשה:', vac.customName||vac.name);
-        if(name!=null){ V.setName(vac.id, name); reload(); }
+        if(name!=null){
+          if(vac.source==='server' && window.SFSync && SFSync.renameVacation){
+            Promise.resolve(SFSync.renameVacation(vac.id, name)).then(function(){ reload(); }, function(){ reload(); });
+          } else { V.setName(vac.id, name); reload(); }
+        }
       }
     });
   });
@@ -176,7 +232,7 @@ function renderBoard(vac){
   box.innerHTML='<p class="sfme-note">…</p>';
   var myDays=state.days.filter(function(d){ return vac.days.some(function(vd){ return vd.date===d.date; }); });
   var tripId=vac.trip || R.tripLocalIdForDay(vac.startDate, vac.resort);
-  R.fetchBoardRows(tripId).then(function(res){
+  R.fetchBoardRows(tripId, state.days).then(function(res){
     var board=R.buildBoard(myDays, res.rows||[], R.myName());
     var opt=R.getOptIn();
     var h='<h3>'+R.esc(R.t('rec.dailyWinners'))+'</h3>';
@@ -285,17 +341,21 @@ function renderFriends(){
   });
   h+='</div>';
   el.innerHTML=h;
-  if(window.SFAuth) SFAuth.render();
+  /* Render the account card into THIS view's box explicitly — a bare
+     SFAuth.render() would reuse the last box it rendered into (the
+     gate's #sfGateAuthBox). Sign-out from here fires the page-level
+     auth listener, which drops the whole screen back to the gate. */
+  if(window.SFAuth) SFAuth.render(document.getElementById('sfAuthBox'));
   el.querySelectorAll('[data-fact]').forEach(function(b){
     b.addEventListener('click', function(){
       var act=b.getAttribute('data-fact'), fid=b.getAttribute('data-fid'), fname=b.getAttribute('data-fname');
-      if(act==='remove'){ F.removeFriend(fid); renderFriends(); }
+      if(act==='remove'){ Promise.resolve(F.removeFriend(fid)).then(function(){ renderFriends(); }); }
       else if(act==='block'||act==='unblock'){
         var target=null;
         if(fid){ target=F.list().find(function(x){ return x.id===fid; }) || {name:fname||'', fid:fid}; }
         else target={name:fname||'', fid:''};
-        if(target) F.setBlocked(target, act==='block');
-        renderFriends();
+        if(target) Promise.resolve(F.setBlocked(target, act==='block')).then(function(){ renderFriends(); });
+        else renderFriends();
       } else if(act==='revoke'){
         SH.revokeLink(fid).then(function(){ renderFriends(); });
       }
@@ -306,9 +366,8 @@ function renderFriends(){
     var name=el.querySelector('#frName').value.trim(), email=el.querySelector('#frEmail').value.trim();
     var msg=el.querySelector('#frMsg');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ if(msg) msg.textContent=F.t('fr.emailBad'); return; }
-    F.addFriend({name:name||email.split('@')[0], email:email, source:'manual', status:'invited'});
-    if(msg) msg.textContent=F.t('fr.added');
-    renderFriends();
+    Promise.resolve(F.addFriend({name:name||email.split('@')[0], email:email, source:'manual', status:'invited'}))
+      .then(function(){ renderFriends(); });
   });
   var addLink=el.querySelector('#frAddLink');
   if(addLink) addLink.addEventListener('click', function(){
@@ -319,22 +378,153 @@ function renderFriends(){
   });
 }
 
-/* ---------- boot ---------- */
+/* ---------- data load (server-first, signed-in only) ---------- */
 function reload(){
-  R.loadTracks().then(function(tracks){
+  if(!inApp) return Promise.resolve();
+  return R.loadTracks().then(function(tracks){
     state.tracks=tracks;
-    state.days=R.groupDays(tracks);
-    state.vacations=V.buildVacations(state.tracks, state.days, lang());
-    renderDays();
-    if(state.view==='vacations') renderVacations();
-    if(state.view==='board') renderBoardView();
-    if(state.view==='friends') renderFriends();
+    var localDays=R.groupDays(tracks);
+    return R.loadServerDays().then(function(srv){
+      var days;
+      if(srv && srv.available){
+        state.dataSource='server';
+        days=srv.days.slice();
+        var localByKey={};
+        localDays.forEach(function(ld){ localByKey[ld.date+'|'+ld.resort]=ld; });
+        days.forEach(function(sd){
+          var ld=localByKey[sd.date+'|'+sd.resort];
+          if(ld){
+            /* Attach the local tracks (detail / GPX / PNG / top-speed
+               point) to the server day; the stats stay the server's. */
+            sd.tracks=ld.tracks; sd.topTrack=ld.topTrack;
+            delete localByKey[sd.date+'|'+sd.resort];
+          }
+        });
+        /* Local days with no server row yet (recorded offline, not
+           yet synced) are appended, marked as local. */
+        Object.keys(localByKey).forEach(function(k){
+          var ld=localByKey[k]; ld.server=false; days.push(ld);
+        });
+        days.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+      } else {
+        state.dataSource='local';
+        days=localDays;
+      }
+      state.days=days;
+      var vacP=(window.SFSync && SFSync.getVacationsForRecap)
+        ? Promise.resolve().then(function(){ return SFSync.getVacationsForRecap(); }).catch(function(){ return []; })
+        : Promise.resolve(null);
+      return vacP.then(function(svacs){
+        if(svacs && svacs.length){
+          state.vacations=svacs.map(function(sv){
+            var vdays=state.days.filter(function(d){
+              return d.date>=sv.startDay && d.date<=sv.endDay && d.resort===sv.resort;
+            });
+            var tt=sv.totals||{};
+            return {id:sv.id, serverId:(sv.source==='server'?sv.id:null), source:sv.source,
+              resort:sv.resort, name:sv.name||sv.resort||'', customName:'',
+              startDate:sv.startDay, endDate:sv.endDay,
+              day:vdays, days:vdays,
+              totals:{distance:tt.distance||0, gain:(tt.gain==null?null:tt.gain),
+                loss:(tt.loss==null?null:tt.loss), topSpeed:tt.topSpeed||0,
+                longestRun:tt.longestRun||0, runs:tt.runCount||0,
+                skiTime:(tt.skiTimeS==null?null:tt.skiTimeS),
+                liftTime:(tt.liftTimeS==null?null:tt.liftTimeS),
+                duration:tt.durationS||0, days:sv.dayCount||0},
+              trip:null, tripId:sv.tripId||null};
+          });
+        } else {
+          state.vacations=V.buildVacations(state.tracks, state.days, lang());
+        }
+        renderDays();
+        if(state.view==='vacations') renderVacations();
+        if(state.view==='board') renderBoardView();
+        if(state.view==='friends') renderFriends();
+      });
+    });
+  }).catch(function(){});
+}
+
+/* ---------- sign-in gate ----------
+   Three states: loading (auth not resolved yet — gate card with a
+   loading line only), gate (guest — gate card with the Google button),
+   app (signed in — the recap UI). NOTHING renders data before
+   enterApp(): the sections start empty inside the hidden #sfRecapApp
+   and reload() is a no-op until inApp. */
+var resolved=false, inApp=false, inGate=false, hadUser=false, appUserId=null;
+function clearSections(){
+  ['days','vacations','board','friends'].forEach(function(x){
+    document.getElementById('view-'+x).innerHTML='';
   });
 }
-document.addEventListener('guide-lang', function(){ reload(); });
-var v0=qp('view');
-if(v0==='friends'||v0==='vacations'||v0==='board') showView(v0);
-reload();
+function showGateLoading(){
+  document.getElementById('sfRecapApp').hidden=true;
+  var gate=document.getElementById('sfGate');
+  gate.hidden=false;
+  document.getElementById('sfGateLoading').hidden=false;
+  document.getElementById('sfGateAuthBox').hidden=true;
+}
+function enterGate(){
+  resolved=true; inGate=true; inApp=false; appUserId=null;
+  state.tracks=[]; state.days=[]; state.vacations=[]; state.boards={}; state.dataSource='local';
+  clearSections();
+  document.getElementById('sfRecapApp').hidden=true;
+  var gate=document.getElementById('sfGate');
+  gate.hidden=false;
+  document.getElementById('sfGateLoading').hidden=true;
+  var box=document.getElementById('sfGateAuthBox');
+  box.hidden=false;
+  if(window.SFAuth) SFAuth.render(box);
+}
+function enterApp(user){
+  var u=user||(window.SFAuth && SFAuth.getUser ? SFAuth.getUser() : null);
+  var uid=u ? u.id : null;
+  if(inApp && uid && appUserId===uid){ resolved=true; return; }
+  resolved=true; inApp=true; inGate=false; appUserId=uid;
+  document.getElementById('sfGate').hidden=true;
+  document.getElementById('sfRecapApp').hidden=false;
+  /* ?view= is applied only now — never before sign-in. */
+  var v0=qp('view');
+  if(v0==='friends'||v0==='vacations'||v0==='board'||v0==='days') showView(v0);
+  var syncP=Promise.resolve();
+  if(window.SFSync && SFSync.syncNow){
+    syncP=Promise.resolve().then(function(){ return SFSync.syncNow(); }).catch(function(){});
+  }
+  syncP.then(function(){ return reload(); }).then(function(){
+    if(state.view==='friends' && window.SFFriends && SFFriends.refreshFromServer){
+      return Promise.resolve().then(function(){ return SFFriends.refreshFromServer(); })
+        .then(function(){ if(inApp && state.view==='friends') renderFriends(); })
+        .catch(function(){});
+    }
+  }).catch(function(){});
+}
+function handleAuth(user){
+  if(user){ hadUser=true; enterApp(user); return; }
+  if(!resolved){ enterGate(); return; }
+  if(hadUser){ hadUser=false; enterGate(); }
+}
+
+/* ---------- boot ---------- */
+if(window.SFAuth && SFAuth.onAuthChange) SFAuth.onAuthChange(handleAuth);
+document.addEventListener('sf-auth-change', function(e){ handleAuth(e.detail ? e.detail.user : null); });
+document.addEventListener('guide-lang', function(){
+  if(inApp) reload();
+  else if(inGate && window.SFAuth) SFAuth.render(document.getElementById('sfGateAuthBox'));
+});
+if(!window.SFAuth || !SFAuth.configured()){ enterGate(); }
+else { showGateLoading(); }
+/* Safety net: 4s after DOMContentLoaded, if auth never resolved
+   (session restore normally lands far sooner), decide from
+   SFAuth.getUser() — the gate carries a sign-in button either way. */
+function armSafety(){
+  setTimeout(function(){
+    if(resolved) return;
+    var u=(window.SFAuth && SFAuth.getUser) ? SFAuth.getUser() : null;
+    if(u) enterApp(u); else enterGate();
+  }, 4000);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', armSafety);
+else armSafety();
 })();
 </script>
 </body>

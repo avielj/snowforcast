@@ -1,6 +1,7 @@
 /* sf-friends.js — friends management (off-map screen, guides/recap.html).
-   Local-first: the persistent friends list lives in localStorage
-   'sf-friends-list'; trip members come from 'sf-trips' (members per trip,
+   The friends list is cached in localStorage 'sf-friends-list' (for a
+   signed-in user the database is the source of truth — see Sync below);
+   trip members come from 'sf-trips' (members per trip,
    written by map-shared.js / sf-sync.js) and live points from
    'sf-friends' (the same key the map's Friends module uses — this file
    reads/writes the same shapes, it never changes map-shared.js).
@@ -20,18 +21,27 @@
      sharing in the whole trip (SF.Friends.stopSharing on a map page,
      or the trip switch in the map's Friends sheet). The UI says this
      plainly instead of pretending per-friend share targeting exists.
-   - Add friend: by email (stored as 'invited' until they join via the
-     trip invite link) or by pasting a ?f= share link (decoded here —
-     base64url JSON v1, same validation as the map module: lat/lon/ts/
-     trip/from). Friends added by email are NOT looked up on any
-     server: Supabase RLS forbids reading other users' auth profiles,
-     so an email alone cannot resolve to a user id. The server-side
-     resolution (ski.friends with peer_user_id filled on join) is
-     proposed in ski-schema-v1.2-proposal.sql §2.
-   - Sync: when SFSync/SFAuth are present and the ski.friends table
-     exists, the list is ALSO written there (owner-only rows). Until
-     the sync coordinator approves/runs the proposal, everything is
-     local-only and the UI says so.
+   - Add friend: by email (stored as 'invited' until they join) or by
+     pasting a ?f= share link (decoded here — base64url JSON v1, same
+     validation as the map module: lat/lon/ts/trip/from). Friends added
+     by email are NOT looked up on any server at add time: Supabase RLS
+     forbids reading other users' auth profiles, so an email alone
+     cannot resolve to a user id. Resolution happens server-side: the
+     ski.claim_friend_links() RPC fills peer_user_id + status='active'
+     on rows whose peer_email matches the signed-in user's email.
+   - Sync (v1.3): for a signed-in user the DATABASE is the source of
+     truth — the friends list lives in ski.friends and blocks in
+     ski.friend_blocks (owner-only RLS), and refreshFromServer()
+     reconciles localStorage with the server (server wins; entries
+     deleted on another device disappear; never-synced local entries
+     are pushed up). localStorage ('sf-friends-list' /
+     'sf-friend-blocks') is a cache only — and it stays the source the
+     map enforcement reads, so the shapes there must not change.
+     Guests / pre-migration (table missing) stay fully local.
+   - Mutations (addFriend / removeFriend / setBlocked) write locally
+     first, then attempt the server write; they return Promises:
+     addFriend -> Promise<entry>, removeFriend / setBlocked ->
+     Promise<status> with status in 'ok'|'no-client'|'no-table'|'error'.
    All strings HE/EN. No map, nothing floats over a map. */
 (function(){
 'use strict';
@@ -62,7 +72,7 @@ he:{
   'fr.emailBad':'כתובת אימייל לא תקינה.',
   'fr.added':'החבר נוסף.',
   'fr.myLinks':'הקישורים ששיתפתי', 'fr.noLinks':'לא שיתפתם עדיין קישורים.',
-  'fr.syncLocal':'נשמר מקומית בלבד — סנכרון חברים עדיין לא הופעל (ממתין לאישור טבלת friends).',
+  'fr.syncLocal':'החברים נשמרים בחשבון שלכם ומסונכרנים בין כל המכשירים.',
   'fr.hideNote':'חסום/ה לא יופיע/תופיע על המפה שלכם, ונקודות חדשות ממנו/ה ייחסמו אוטומטית.',
   'fr.name':'שם'
 },
@@ -85,7 +95,7 @@ en:{
   'fr.emailBad':'That email address does not look valid.',
   'fr.added':'Friend added.',
   'fr.myLinks':'Links I shared', 'fr.noLinks':'You have not shared any links yet.',
-  'fr.syncLocal':'Saved locally only — friends sync is not enabled yet (waiting for the friends table to be approved).',
+  'fr.syncLocal':'Friends are saved in your account and synced across your devices.',
   'fr.hideNote':'A blocked friend will not appear on your map, and new points from them are blocked automatically.',
   'fr.name':'Name'
 }};
@@ -116,8 +126,11 @@ function isBlockedPoint(p){
 }
 function isBlockedFriend(f){
   var b=blocks();
+  if(!f) return false;
   if(f.fid && b['fid:'+f.fid]) return true;
   if(f.name && b['name:'+String(f.name).trim().toLowerCase()]) return true;
+  if(f.email && b['email:'+String(f.email).trim().toLowerCase()]) return true;
+  if(f.peerUserId && b['uid:'+f.peerUserId]) return true;
   return false;
 }
 function setBlocked(f, blocked){
@@ -125,6 +138,8 @@ function setBlocked(f, blocked){
   var keys=[];
   if(f.fid) keys.push('fid:'+f.fid);
   if(f.name) keys.push('name:'+String(f.name).trim().toLowerCase());
+  if(f.email) keys.push('email:'+String(f.email).trim().toLowerCase());
+  if(f.peerUserId) keys.push('uid:'+f.peerUserId);
   keys.forEach(function(k){ if(blocked) b[k]={ts:Date.now()}; else delete b[k]; });
   saveBlocks(b);
   if(blocked){
@@ -134,6 +149,7 @@ function setBlocked(f, blocked){
     if(kept.length!==pts.length) storeLS(POINTS_KEY, kept);
     try{ if(window.SF&&SF.Friends){ (pts||[]).forEach(function(p){ if(p.fid&&isBlockedPoint(p)) SF.Friends.remove(p.fid); }); SF.Friends.render(); } }catch(e){}
   }
+  return syncBlockToServer(f, blocked);
 }
 function tripPeople(){
   var s=readLS(TRIPS_KEY, {});
@@ -169,28 +185,31 @@ function trips(){
 }
 
 /* ---- add ---- */
+/* Local entry is saved and returned (via Promise) immediately; the
+   server INSERT is attempted before the Promise settles and stamps
+   e.serverId on success. */
 function addFriend(entry){
   var l=list();
   var e={id:uid(), name:String(entry.name||'').trim().slice(0,60), email:String(entry.email||'').trim().toLowerCase().slice(0,120),
     source:entry.source||'manual', tripIds:entry.tripIds||[], fid:entry.fid||null,
+    peerUserId:entry.peerUserId||null, serverId:entry.serverId||null,
     status:entry.status||'added', addedTs:Date.now()};
   if(!e.name && e.email) e.name=e.email.split('@')[0];
-  if(!e.name) return null;
+  if(!e.name) return Promise.resolve(null);
   l.push(e); save(l);
-  syncFriendToServer(e);
-  return e;
+  return pushFriendToServer(e).then(function(){ return e; });
 }
 function removeFriend(id){
   var l=list();
   var f=l.find(function(x){ return x.id===id; });
   save(l.filter(function(x){ return x.id!==id; }));
-  if(f){
-    setBlocked(f, false);
-    var pts=readLS(POINTS_KEY, []);
-    var kept=pts.filter(function(p){ return !(f.fid&&p.fid===f.fid) && !(f.name&&p.from===f.name); });
-    if(kept.length!==pts.length) storeLS(POINTS_KEY, kept);
-    try{ if(window.SF&&SF.Friends&&f.fid) SF.Friends.remove(f.fid); }catch(e){}
-  }
+  if(!f) return Promise.resolve('ok');
+  var unblockP=setBlocked(f, false);
+  var pts=readLS(POINTS_KEY, []);
+  var kept=pts.filter(function(p){ return !(f.fid&&p.fid===f.fid) && !(f.name&&p.from===f.name); });
+  if(kept.length!==pts.length) storeLS(POINTS_KEY, kept);
+  try{ if(window.SF&&SF.Friends&&f.fid) SF.Friends.remove(f.fid); }catch(e){}
+  return unblockP.then(function(){ return deleteFriendFromServer(f); });
 }
 /* Decode a ?f= payload (base64url JSON v1) — same validation as the map
    module: lat/lon ranges, ts within the last 24h, trip id shape. */
@@ -237,20 +256,179 @@ function addFromLink(text){
   return {ok:true, friend:e, point:p};
 }
 
-/* ---- server sync (best-effort; local is the source of truth) ---- */
-function syncFriendToServer(e){
-  try{
-    var client=window.SFAuth&&SFAuth.getClient?SFAuth.getClient():null;
-    var u=window.SFAuth&&SFAuth.getUser?SFAuth.getUser():null;
-    if(!client||!u) return Promise.resolve('no-client');
-    return client.from('friends').upsert({owner_id:u.id, display_name:e.name, email:e.email||null,
-      peer_user_id:null, status:(e.status==='invited'?'invited':'active'), blocked:false},
-      {onConflict:'owner_id,email'}).then(function(res){
-        if(res.error){ var m=String((res.error&&res.error.message)||'');
-          if(/PGRST205|Could not find the table/i.test(m)) return 'no-table'; return 'error'; }
-        return 'ok';
-      }).catch(function(){ return 'error'; });
-  }catch(err){ return Promise.resolve('error'); }
+/* ---- server sync (ski.friends / ski.friend_blocks, schema v1.3) ----
+   For a signed-in user the server is the source of truth; localStorage
+   is a cache (+ the map-enforcement source). Every helper is
+   best-effort and resolves a status: 'ok' | 'no-client' | 'no-table'
+   (migration not run yet — stay local, no user-facing error) | 'error'. */
+function getClient(){ try{ return (window.SFAuth&&SFAuth.getClient)?SFAuth.getClient():null; }catch(e){ return null; } }
+function getUser(){ try{ return (window.SFAuth&&SFAuth.getUser)?SFAuth.getUser():null; }catch(e){ return null; } }
+function isNoTable(err){
+  if(!err) return false;
+  if(err.code==='PGRST205') return true;
+  return /PGRST205|Could not find the table/i.test(String(err.message||''));
+}
+function isDup(err){ return !!err && String(err.code||'')==='23505'; }
+function statusOf(err){ if(!err) return 'ok'; return isNoTable(err)?'no-table':'error'; }
+function friendRowFor(u, e){
+  return { owner_id:u.id,
+    peer_user_id:e.peerUserId||null,
+    peer_email:e.email?String(e.email).trim().toLowerCase():null,
+    display_name:e.name,
+    source:(e.source==='link'||e.source==='trip')?e.source:'manual',
+    status:(e.status==='invited'?'invited':'active'),
+    local_id:e.id };
+}
+function rowToEntry(r){
+  return { id:r.local_id||('srv-'+r.id), serverId:r.id,
+    name:r.display_name||'', email:r.peer_email||'',
+    peerUserId:r.peer_user_id||null,
+    source:r.source||'manual', status:r.status||'active',
+    tripIds:[], fid:null,
+    addedTs:Date.parse(r.created_at)||Date.now() };
+}
+/* INSERT one local entry; on 23505 (already there) adopt the existing
+   row's id. Resolves the server uuid or null; stamps e.serverId and
+   persists the list when it changed. Rejects on real errors. */
+function insertFriendRow(client, u, e){
+  var row=friendRowFor(u, e);
+  return client.from('friends').insert(row).select('id').then(function(res){
+    if(!res.error){
+      var sid=res.data&&res.data[0]?res.data[0].id:null;
+      if(sid && e.serverId!==sid){ e.serverId=sid; persistEntry(e); }
+      return sid;
+    }
+    if(isDup(res.error)){
+      return client.from('friends').select('id,local_id,peer_email').eq('owner_id', u.id).then(function(r2){
+        if(r2.error||!r2.data) return null;
+        var hit=null;
+        for(var i=0;i<r2.data.length;i++){ if(r2.data[i].local_id===e.id){ hit=r2.data[i]; break; } }
+        if(!hit && row.peer_email) for(var j=0;j<r2.data.length;j++){ if(r2.data[j].peer_email===row.peer_email){ hit=r2.data[j]; break; } }
+        if(hit && e.serverId!==hit.id){ e.serverId=hit.id; persistEntry(e); }
+        return hit?hit.id:null;
+      });
+    }
+    throw res.error;
+  });
+}
+function persistEntry(e){
+  var l=list();
+  for(var i=0;i<l.length;i++){ if(l[i].id===e.id){ l[i]=e; save(l); return; } }
+}
+function pushFriendToServer(e){
+  var client=getClient(), u=getUser();
+  if(!client||!u) return Promise.resolve('no-client');
+  return insertFriendRow(client, u, e).then(function(){ return 'ok'; })
+    .catch(function(err){ return statusOf(err); });
+}
+function deleteFriendFromServer(f){
+  var client=getClient(), u=getUser();
+  if(!client||!u) return Promise.resolve('no-client');
+  var del=function(q){ return q.then(function(res){ if(res.error) throw res.error; }); };
+  var jobs=[];
+  if(f.id) jobs.push(del(client.from('friends').delete().eq('owner_id', u.id).eq('local_id', f.id)));
+  if(f.serverId) jobs.push(del(client.from('friends').delete().eq('owner_id', u.id).eq('id', f.serverId)));
+  if(!jobs.length) return Promise.resolve('ok');
+  return Promise.all(jobs).then(function(){ return 'ok'; })
+    .catch(function(err){ return statusOf(err); });
+}
+/* Block identifiers carried by a friend-ish object f:
+   {fid, name (normalized), email, peerUserId} — any may be missing. */
+function blockIdsFor(f){
+  return { fid:f.fid||null,
+    name:f.name?String(f.name).trim().toLowerCase():null,
+    email:f.email?String(f.email).trim().toLowerCase():null,
+    uid:f.peerUserId||null };
+}
+function blockRowFor(u, ids){
+  return { owner_id:u.id, blocked_user_id:ids.uid, blocked_name:ids.name,
+    blocked_email:ids.email, blocked_fid:ids.fid };
+}
+function syncBlockToServer(f, blocked){
+  var client=getClient(), u=getUser();
+  if(!client||!u) return Promise.resolve('no-client');
+  var ids=blockIdsFor(f);
+  if(blocked){
+    if(!ids.fid && !ids.name && !ids.email && !ids.uid) return Promise.resolve('ok');
+    return client.from('friend_blocks').insert(blockRowFor(u, ids)).then(function(res){
+      if(res.error && !isDup(res.error)) throw res.error;
+      return 'ok';
+    }).catch(function(err){ return statusOf(err); });
+  }
+  /* unblock: delete matching rows — by fid when known, else name/email */
+  var q=client.from('friend_blocks').delete().eq('owner_id', u.id);
+  if(ids.fid) q=q.eq('blocked_fid', ids.fid);
+  else if(ids.name && ids.email) q=q.or('blocked_name.eq.'+ids.name+',blocked_email.eq.'+ids.email);
+  else if(ids.name) q=q.eq('blocked_name', ids.name);
+  else if(ids.email) q=q.eq('blocked_email', ids.email);
+  else if(ids.uid) q=q.eq('blocked_user_id', ids.uid);
+  else return Promise.resolve('ok');
+  return q.then(function(res){ if(res.error) throw res.error; return 'ok'; })
+    .catch(function(err){ return statusOf(err); });
+}
+/* Reconcile local state with the server (see header for the merge rule). */
+function refreshFromServer(){
+  var client=getClient(), u=getUser();
+  if(!client||!u) return Promise.resolve('no-client');
+  /* 1) claim links other users left for my email (best-effort). */
+  var claim;
+  try{ claim=Promise.resolve(client.rpc('claim_friend_links', {}, {schema:'ski'})).catch(function(){}); }
+  catch(e){ claim=Promise.resolve(); }
+  return claim.then(function(){
+    return Promise.all([
+      client.from('friends').select('*').eq('owner_id', u.id).order('created_at', {ascending:true}),
+      client.from('friend_blocks').select('*').eq('owner_id', u.id)
+    ]);
+  }).then(function(results){
+    var fr=results[0], br=results[1];
+    if(fr.error) return statusOf(fr.error);
+    if(br.error) return statusOf(br.error);
+    var serverEntries=(fr.data||[]).map(rowToEntry);
+    var serverBlockRows=br.data||[];
+    /* 2) friends merge: server rows + local entries never synced.
+       A local entry WITH a serverId missing from the server response
+       was deleted on another device -> dropped. */
+    var local=list();
+    var byLocalId={};
+    serverEntries.forEach(function(e){ byLocalId[e.id]=e; });
+    var unsynced=local.filter(function(e){ return !e.serverId && !byLocalId[e.id]; });
+    /* Preserve local-only fields (tripIds, fid) on matched entries. */
+    local.forEach(function(e){
+      var s=e.serverId?serverEntries.find(function(x){ return x.serverId===e.serverId; }):byLocalId[e.id];
+      if(s){ if(e.tripIds&&e.tripIds.length) s.tripIds=e.tripIds; if(e.fid) s.fid=e.fid; }
+    });
+    var merged=serverEntries.concat(unsynced);
+    save(merged);
+    /* 3) blocks merge: rebuild the map from server rows, then push
+       local-only blocks up and fold them into the same map. */
+    var bmap={};
+    var serverBlockKeys={};
+    serverBlockRows.forEach(function(r){
+      if(r.blocked_fid){ bmap['fid:'+r.blocked_fid]={ts:Date.parse(r.created_at)||Date.now()}; serverBlockKeys['fid:'+r.blocked_fid]=1; }
+      if(r.blocked_name){ bmap['name:'+r.blocked_name]={ts:Date.parse(r.created_at)||Date.now()}; serverBlockKeys['name:'+r.blocked_name]=1; }
+      if(r.blocked_email){ bmap['email:'+r.blocked_email]={ts:Date.parse(r.created_at)||Date.now()}; serverBlockKeys['email:'+r.blocked_email]=1; }
+      if(r.blocked_user_id){ bmap['uid:'+r.blocked_user_id]={ts:Date.parse(r.created_at)||Date.now()}; serverBlockKeys['uid:'+r.blocked_user_id]=1; }
+    });
+    var localBlocks=blocks();
+    var pushBlocks=[];
+    Object.keys(localBlocks).forEach(function(k){
+      if(serverBlockKeys[k]) return;
+      bmap[k]=localBlocks[k];
+      var v=k.slice(k.indexOf(':')+1), kind=k.slice(0, k.indexOf(':'));
+      var ids={fid:null, name:null, email:null, uid:null};
+      if(kind==='fid') ids.fid=v; else if(kind==='name') ids.name=v;
+      else if(kind==='email') ids.email=v; else if(kind==='uid') ids.uid=v;
+      else return;
+      pushBlocks.push(client.from('friend_blocks').insert(blockRowFor(u, ids)).then(function(res){
+        if(res.error && !isDup(res.error)) throw res.error;
+      }));
+    });
+    saveBlocks(bmap);
+    /* 4) push never-synced friends up (they keep their local ids). */
+    var pushFriends=unsynced.map(function(e){ return insertFriendRow(client, u, e); });
+    return Promise.all(pushBlocks.concat(pushFriends)).then(function(){ return 'ok'; })
+      .catch(function(err){ return statusOf(err); });
+  }).catch(function(err){ return statusOf(err); });
 }
 
 /* ---- map enforcement (called from sf-hub.js on map pages) ---- */
@@ -273,5 +451,6 @@ function enforceOnMap(){
 window.SFFriends = { t:t, esc:esc, list:list, blocks:blocks, isBlockedPoint:isBlockedPoint,
   isBlockedFriend:isBlockedFriend, setBlocked:setBlocked, tripPeople:tripPeople,
   mySharing:mySharing, trips:trips, addFriend:addFriend, removeFriend:removeFriend,
+  refreshFromServer:refreshFromServer,
   parseShareLink:parseShareLink, addFromLink:addFromLink, enforceOnMap:enforceOnMap };
 })();

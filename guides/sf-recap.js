@@ -63,6 +63,8 @@ he:{
   'rec.liftTime':'זמן ליפטים', 'rec.duration':'משך כולל', 'rec.noAlt':'אין נתוני גובה — לא ניתן להפריד זמן גלישה מליפטים',
   'rec.noTracks':'אין הקלטות עדיין. הקליטו יום גלישה מהמפה (כפתור ההקלטה) והסיכום יופיע כאן.',
   'rec.localOnly':'מוצגות רק ההקלטות מהמכשיר הזה. התחברו כדי לראות גם הקלטות מסונכרנות מהשרת.',
+  'rec.offlineLocal':'מוצגות ההקלטות מהמכשיר הזה — לא הצלחנו להגיע לשרת כרגע, אז ייתכן שחסרים ימים ממכשירים אחרים.',
+  'rec.noTrackData':'המסלול המלא של היום הזה לא זמין כאן — רק הסטטיסטיקה מהשרת.',
   'rec.noRemote':'פונקציות הלוח (leaderboard) עדיין לא קיימות בשרת — הלוח מציג רק את הסטטיסטיקה שלי.',
   'rec.notSignedIn':'לא מחוברים — הלוח מציג רק את הסטטיסטיקה שלי מהמכשיר הזה.',
   'rec.onlySharer':'אתם המשתפים היחידים כרגע — אין עדיין משתתפים אחרים בלוח. בלי נתוני דמו.',
@@ -88,6 +90,8 @@ en:{
   'rec.liftTime':'Lift time', 'rec.duration':'Total time', 'rec.noAlt':'No altitude data — ski vs lift time cannot be split',
   'rec.noTracks':'No tracks yet. Record a ski day from the map (Record button) and the recap will appear here.',
   'rec.localOnly':'Only tracks from this device are shown. Sign in to also see synced tracks from the server.',
+  'rec.offlineLocal':'Showing tracks from this device — the server could not be reached right now, so days from other devices may be missing.',
+  'rec.noTrackData':'The full track for this day is not available here — only the server statistics.',
   'rec.noRemote':'The leaderboard functions do not exist on the server yet — the board shows only my stats.',
   'rec.notSignedIn':'Not signed in — the board shows only my stats from this device.',
   'rec.onlySharer':'You are the only sharer so far — no other participants on the board yet. No demo data.',
@@ -287,6 +291,59 @@ function groupDays(tracks){
   return out.reverse();
 }
 
+/* ================= server days (ski.daily_stats via SFSync) =================
+   Server-first source for the recap screen (signed-in users): one
+   screen-day per daily_stats row, in the SAME shape groupDays()
+   produces locally ({date, resort, stats, tracks, topTrack}) plus
+   server:true and empty tracks — the day's recordings are fetched
+   lazily (fetchDayRecordings) only when the detail is opened and no
+   local tracks exist for that day. {available:false} whenever there
+   is no sync layer / no user / the view is missing or unreachable —
+   the caller then falls back to the local days with an honest note. */
+function loadServerDays(){
+  if(!window.SFSync || !SFSync.getMyDailyStats || !myUserId())
+    return Promise.resolve({available:false, days:[]});
+  return SFSync.getMyDailyStats().then(function(res){
+    if(!res || !res.available) return {available:false, days:[]};
+    var days=(res.rows||[]).map(function(r){
+      return {date:r.ski_day, resort:r.resort||'',
+        stats:{distance:r.total_distance_m||0, duration:r.total_duration_s||0,
+          gain:(r.total_vertical_gain_m==null?null:r.total_vertical_gain_m),
+          loss:(r.total_vertical_loss_m==null?null:r.total_vertical_loss_m),
+          topSpeed:r.max_top_speed_ms||0, longestRun:r.longest_run_m||0,
+          runs:(r.total_runs==null?null:r.total_runs),
+          skiTime:(r.total_ski_time_s==null?null:r.total_ski_time_s),
+          liftTime:(r.total_lift_time_s==null?null:r.total_lift_time_s),
+          n:r.recording_count||0, hasAlt:r.total_vertical_gain_m!=null},
+        tracks:[], server:true, topTrack:null};
+    });
+    days.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+    return {available:true, days:days};
+  }).catch(function(){ return {available:false, days:[]}; });
+}
+/* Fetch one server day's recordings (my own rows only — RLS) and map
+   them to the screen's track shape, with stats recomputed from the
+   points via computeDayStats (same definitions as local tracks).
+   Returns [] on any failure (no client, no user, error). */
+function fetchDayRecordings(date, resort){
+  var client = supaClient();
+  if(!client || !myUserId() || !date) return Promise.resolve([]);
+  return Promise.resolve().then(function(){
+    return client.from('recordings')
+      .select('id, local_id, resort, started_at, ended_at, points')
+      .eq('ski_day', date).eq('resort', resort||'');
+  }).then(function(res){
+    if(!res || res.error || !res.data) return [];
+    return res.data.map(function(r){
+      var startTs=Date.parse(r.started_at), endTs=Date.parse(r.ended_at||r.started_at);
+      var pts=r.points||[];
+      return {id:r.local_id||r.id, resort:r.resort||resort||'',
+        startTs:startTs, endTs:endTs, points:pts,
+        stats:computeDayStats(pts, startTs, endTs)};
+    });
+  }).catch(function(){ return []; });
+}
+
 /* ================= trips (for trip_local_id) ================= */
 var KNOWN_TRIPS = [
   {id:'alpe-2027', resort:'alpe-d-huez', name:'Alpe d\u2019Huez — Jan 8–15', start:'2027-01-08', end:'2027-01-15'},
@@ -387,11 +444,17 @@ function deleteMySharedStats(){
    share_stats) — non-sharers are invisible by query, not by UI
    filtering. My own rows are skipped here (they come from local
    tracks in buildBoard). */
-function fetchBoardRows(tripLocalId){
+function fetchBoardRows(tripLocalId, daysOverride){
   if(!window.SFSync || !SFSync.getLeaderboard) return Promise.resolve({status:'no-client', rows:[]});
   if(!myUserId()) return Promise.resolve({status:'no-client', rows:[]});
-  return loadTracks().then(function(tracks){
-    var days = groupDays(tracks);
+  /* daysOverride (optional): the caller's already-merged screen days
+     (server-first) — used as the scope instead of re-reading local
+     tracks, so my board rows come from the same data the screen shows.
+     Default (no override) keeps the original local-tracks behaviour. */
+  var daysP = (daysOverride && typeof daysOverride.length==='number')
+    ? Promise.resolve(daysOverride)
+    : loadTracks().then(function(tracks){ return groupDays(tracks); });
+  return daysP.then(function(days){
     var chain = Promise.resolve(), rows = [], status = 'ok';
     days.forEach(function(d){
       var dayTrip = tripLocalIdForDay(d.date, d.resort);
@@ -552,6 +615,7 @@ window.SFRecap = {
   getOptIn:getOptIn, setOptIn:setOptIn, uploadMyDayStats:uploadMyDayStats,
   deleteMySharedStats:deleteMySharedStats, fetchBoardRows:fetchBoardRows,
   buildBoard:buildBoard, CATS:CATS, statGrid:statGrid, dayCard:dayCard,
+  loadServerDays:loadServerDays, fetchDayRecordings:fetchDayRecordings,
   detailHtml:detailHtml, gpxForDay:gpxForDay, download:download,
   tripLocalIdForDay:tripLocalIdForDay, myName:myName, myUserId:myUserId
 };

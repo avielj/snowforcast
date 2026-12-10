@@ -69,6 +69,10 @@
             "use": "@vercel/static"
         },
         {
+            "src": "guides/sf-gate.js",
+            "use": "@vercel/static"
+        },
+        {
             "src": "guides/sf-sync.js",
             "use": "@vercel/static"
         },
@@ -193,6 +197,10 @@
         {
             "dest": "/guides/sf-auth.js",
             "src": "/guides/sf-auth.js"
+        },
+        {
+            "dest": "/guides/sf-gate.js",
+            "src": "/guides/sf-gate.js"
         },
         {
             "dest": "/guides/sf-sync.js",

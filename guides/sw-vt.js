@@ -7,7 +7,7 @@
    this resort's own old caches (prefix match) — visiting one resort never
    wipes another's offline map. To ship a map-page update, bump CACHE below so clients
    re-install and re-precache the fresh shell. */
-const CACHE = 'vt-map-v4';
+const CACHE = 'vt-map-v5';
 const PREFIX = 'vt-';
 const SHELL = [
   '/guides/map-val-thorens',
@@ -16,6 +16,9 @@ const SHELL = [
   '/guides/sf-tokens.css',
   '/guides/map-shared.css',
   '/guides/map-shared.js',
+  '/guides/supabase-config.js',
+  '/guides/sf-auth.js',
+  '/guides/sf-gate.js',
   '/guides/favicon.svg',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',

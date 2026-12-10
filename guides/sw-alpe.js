@@ -7,7 +7,7 @@
    this resort's own old caches (prefix match) — visiting one resort never
    wipes another's offline map. To ship a map-page update, bump CACHE below so clients
    re-install and re-precache the fresh shell. */
-const CACHE = 'adh-map-v5';
+const CACHE = 'adh-map-v6';
 const PREFIX = 'adh-';
 const SHELL = [
   '/guides/map-alpe-d-huez',

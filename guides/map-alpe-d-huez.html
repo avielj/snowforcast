@@ -646,6 +646,36 @@ function computeRoute(){
   const _rb=$('routeBadge'); if(_rb) _rb.textContent=_bt;
   $('planOut').textContent='';
 }
+/* ---- routeQuery (Features 1+2): non-destructive route summary ----
+   Same Dijkstra + collapseSteps + wait/walk accounting as
+   computeRoute(), but draws nothing and changes no state, so the
+   Friends sheet can ask "how long to that point?" for ETAs and the
+   friend peek. Returns null without DATA/start; {minutes:null,...}
+   when the point is off the graph (caller falls back to a labelled
+   straight-line estimate using eleDiff). */
+var _eleMap=null;
+function nodeEle(ll){ // ll=[lat,lon] -> graph node elevation or null
+  if(!DATA||!DATA.graph) return null;
+  if(!_eleMap){ _eleMap={}; DATA.graph.nodes.forEach(function(n){ _eleMap[n.key[0]+','+n.key[1]]=n.ele; }); }
+  var v=_eleMap[ll[1]+','+ll[0]];
+  return (v==null?null:v);
+}
+function routeQueryLL(lat, lon){
+  if(!DATA||!startLL) return null;
+  var dest=[lat,lon];
+  var sNode=nearestNode(startLL), gNode=nearestNode(dest);
+  var sEle=nodeEle(sNode), gEle=nodeEle(gNode);
+  var eleDiff=(sEle!=null&&gEle!=null)?(gEle-sEle):null;
+  var res=dijkstra(keyOf(sNode), keyOf(gNode));
+  if(!res) return {minutes:null, lifts:0, distM:Math.round(haversineM(startLL, dest)), eleDiff:eleDiff, steps:[]};
+  var steps=collapseSteps(res.path);
+  var lifts=steps.filter(function(s){ return s.kind==='lift'; }).length;
+  var distM=steps.reduce(function(a,s){ return a+(s.length_m||0); },0);
+  var walkM=haversineM(startLL, sNode)+haversineM(gNode, dest);
+  var total=res.minutes+5*lifts+(walkM>25?Math.max(walkM/72, 0.5):0);
+  return {minutes:Math.round(total*10)/10, lifts:lifts, distM:Math.round(distM+walkM), eleDiff:eleDiff,
+    steps:steps.map(function(s){ return {kind:s.kind, name:s.name||'', difficulty:s.difficulty||null, lift_type:s.lift_type||null, dist:s.length_m||0, time:s.minutes||0}; })};
+}
 /* ---- plan by time ---- */
 function planByMinutes(){
   const mins=parseInt($('haveMinutes').value,10);
@@ -820,6 +850,7 @@ window.SFMap = {
   getStart:function(){ return startLL ? startLL.slice() : null; },
   setStartLL:function(lat,lon){ startLL=[lat,lon]; startSource='gps'; placeStartMarker(); },
   getRoute:function(){ return window.__route||null; },
+  routeQuery:function(lat,lon){ return routeQueryLL(lat,lon); },
   clearRoute:function(){ clearRoute(); },
   saveOffline:function(){ saveOffline(); },
   rerouteFrom:function(lat,lon){ startLL=[lat,lon]; startSource='gps'; placeStartMarker(); if(destLL){ computeRoute(); return !!window.__route; } return false; },

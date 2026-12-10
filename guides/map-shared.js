@@ -116,6 +116,18 @@ he:{
   searchPlaceholder:'חיפוש יעד, מסלול או מעלית…', routeTo:'מסלול אל', details:'פרטים',
   endNav:'סיום ניווט', clearRoute:'ניקוי מסלול', planReturn:'תכנון חזרה',
   km:'ק״מ', min:'דקות', m:'מ׳', kmh:'קמ״ש',
+  'friends.sosBanner':'🆘 {name} צריך/ה עזרה!',
+  'friends.etaRoute':'🧭 כ־{min} דק׳ במסלול · הגעה {eta}',
+  'friends.etaRough':'🚶 כ־{min} דק׳ בקו אווירי (הערכה גסה לפי מרחק ושיפוע)',
+  'route.summary':'🧭 כ־{min} דק׳ · {lifts} · {dist} · הגעה {eta}',
+  'route.summaryNote':'לפי רמת הקושי שנבחרה בלשונית המסלול, ומיקום החבר כפי ששותף לאחרונה.',
+  'sos.crewRaise':'🆘 אני צריך/ה עזרה — התריעו לצוות',
+  'sos.crewActive':'🔴 ההתרעה פעילה — הצוות רואה SOS על המיקום שלי',
+  'sos.crewCancel':'ביטול ההתרעה',
+  'sos.crewNote':'ההתרעה נשלחת רק לחברי הטיול הפעיל, יחד עם מיקום טרי — כמו שיתוף מיקום רגיל, בתוספת סימון SOS בולט. היא נשארת פעילה עד שתבטלו אותה או עד שהנקודה פגה (60 דק׳). במקרה חירום אמיתי התקשרו 112.',
+  'sos.crewNoTrip':'אין טיול פעיל באתר הזה — הצטרפו לטיול כדי להתריע לצוות.',
+  'sos.crewRaised':'ההתרעה נשלחה לצוות עם המיקום שלכם',
+  'sos.crewCleared':'ההתרעה בוטלה',
   'auth.title':'👤 חשבון', 'auth.guest':'מצב אורח',
   'auth.guestNote':'הכל נשמר רק במכשיר הזה — טיולים, חברים והקלטות לא עוברים בין מכשירים.',
   'auth.notConfigured':'התחברות וסנכרון עדיין לא הוגדרו. כדי להפעיל אותם, מלאו את ה־URL וה־anon key ב־supabase-config.js.',
@@ -228,6 +240,18 @@ en:{
   searchPlaceholder:'Search a place, piste or lift…', routeTo:'Route to', details:'Details',
   endNav:'End navigation', clearRoute:'Clear route', planReturn:'Plan return',
   km:'km', min:'min', m:'m', kmh:'km/h',
+  'friends.sosBanner':'🆘 {name} needs help!',
+  'friends.etaRoute':'🧭 ~{min} min by route · arrive {eta}',
+  'friends.etaRough':'🚶 ~{min} min straight-line (rough estimate from distance + slope)',
+  'route.summary':'🧭 ~{min} min · {lifts} · {dist} · arrive {eta}',
+  'route.summaryNote':"At the difficulty ceiling picked in the Route tab, and to the friend's last shared position.",
+  'sos.crewRaise':'🆘 I need help — alert my crew',
+  'sos.crewActive':'🔴 Alert active — your crew sees SOS on your position',
+  'sos.crewCancel':'Cancel the alert',
+  'sos.crewNote':'The alert goes only to members of the active trip, together with a fresh position — like a normal position share, plus a prominent SOS flag. It stays active until you cancel it or the point expires (60 min). In a real emergency call 112.',
+  'sos.crewNoTrip':'No active trip at this resort — join a trip to alert a crew.',
+  'sos.crewRaised':'Alert sent to your crew with your position',
+  'sos.crewCleared':'Alert cancelled',
   'auth.title':'👤 Account', 'auth.guest':'Guest mode',
   'auth.guestNote':'Everything stays on this device only — trips, friends and tracks do not move between devices.',
   'auth.notConfigured':'Sign-in and sync are not set up yet. To enable them, fill in the URL and anon key in supabase-config.js.',
@@ -633,6 +657,19 @@ var Friends = (function(){
   var confirmLeave = false;
   var showNewTrip = false;
 
+  /* ---- my SOS state (localStorage 'sf-sos') ----
+     Raised/cancelled from the SOS pane (see the SOS module below).
+     The flag rides the NORMAL share transport — the ?f= link payload
+     and the friend_shares sync row (is_sos, schema v1.4) — never a
+     parallel channel. Stored points carry it too, so receivers render
+     the alert from the same record as the position. */
+  function sosState(){ return read('sf-sos', null); }
+  function sosActive(){ var s=sosState(); return !!(s && s.active); }
+  function setSosActive(on){
+    if(on) store('sf-sos', {active:true, ts:Date.now()});
+    else { try{ localStorage.removeItem('sf-sos'); }catch(e){} }
+  }
+
   function hash32(s){ var h=0; s=String(s||''); for(var i=0;i<s.length;i++){ h=((h<<5)-h+s.charCodeAt(i))|0; } return Math.abs(h); }
   function b64urlEncode(str){
     try{
@@ -669,6 +706,7 @@ var Friends = (function(){
     if(p.resort!=null&&(typeof p.resort!=='string'||!/^[a-z0-9-]+$/.test(p.resort))) return {ok:false, reason:'resort'};
     if(p.acc!=null&&(typeof p.acc!=='number'||!isFinite(p.acc)||p.acc<0)) return {ok:false, reason:'acc'};
     if(p.fid!=null&&(typeof p.fid!=='string'||p.fid.length>60)) return {ok:false, reason:'fid'};
+    if(p.sos!=null&&typeof p.sos!=='boolean') return {ok:false, reason:'sos'};
     if(p.kind==='friend'&&(!p.from||!p.from.trim())) return {ok:false, reason:'from'};
     var ts = p.ts>now ? now : p.ts; // small future skew clamped to now
     return {ok:true, p:{v:1, kind:p.kind,
@@ -677,7 +715,8 @@ var Friends = (function(){
       trip:p.trip, lat:p.lat, lon:p.lon,
       acc:(typeof p.acc==='number'?Math.round(p.acc):null), ts:ts,
       label:(typeof p.label==='string'?p.label.trim().slice(0,60):null),
-      resort:(typeof p.resort==='string'?p.resort:null)}};
+      resort:(typeof p.resort==='string'?p.resort:null),
+      sos:p.sos===true}};
   }
   function freshness(ts, now){
     if(ts==null) return 'fresh';
@@ -732,9 +771,15 @@ var Friends = (function(){
       color: entry?entry.color:colorFor(fid),
       lat:pt.lat, lon:pt.lon, acc:(pt.acc==null?null:pt.acc), ts:(pt.ts==null?null:pt.ts),
       receivedAt:now, source:source||'link', resort:pt.resort||cfg.slug||'',
+      sos:!!pt.sos,
       label: pt.kind==='meet'?(pt.label||null):null};
     if(entry){ l[l.indexOf(entry)]=rec; } else { l.push(rec); }
-    save(l); render();
+    save(l);
+    /* A NEW (or newer) SOS point from a crew member is an alert, not a
+       silent marker update — say so immediately. Re-pulls of the same
+       point return earlier (changed:false), so this fires once per SOS. */
+    if(rec.sos && rec.kind==='friend'){ try{ toast(tf('friends.sosBanner',{name:name}), true); }catch(e){} }
+    render();
     return {entry:rec, changed:true};
   }
   function add(f){
@@ -794,7 +839,7 @@ var Friends = (function(){
     shareRec=rec; shareState='shared';
   }
   function buildSharePayload(lat, lon, acc, ts, tripId){
-    return {v:1, kind:'friend', fid:myFid(tripId), from:myName(), trip:tripId, lat:lat, lon:lon, acc:(acc==null?null:Math.round(acc)), ts:ts, label:null, resort:cfg.slug};
+    return {v:1, kind:'friend', fid:myFid(tripId), from:myName(), trip:tripId, lat:lat, lon:lon, acc:(acc==null?null:Math.round(acc)), ts:ts, label:null, resort:cfg.slug, sos:sosActive()};
   }
   function doShareFix(lat, lon, acc, ts, fromCentre){
     var tripId=shareTripId(); if(!tripId) return;
@@ -803,7 +848,7 @@ var Friends = (function(){
     saveShare({trip:tripId, lat:lat, lon:lon, acc:(acc==null?null:Math.round(acc)), ts:ts, url:url, fromCentre:!!fromCentre, name:myName()});
     /* sync hook (sf-sync.js): queue my position for trip members when
        signed in; no-op in guest mode or when sf-sync.js is absent. */
-    if(window.SFSync && SFSync.onLocalShare) SFSync.onLocalShare({trip:tripId, lat:lat, lon:lon, acc:acc, ts:ts, name:myName(), fid:myFid(tripId), kind:'friend', source:fromCentre?'map-centre':'gps'});
+    if(window.SFSync && SFSync.onLocalShare) SFSync.onLocalShare({trip:tripId, lat:lat, lon:lon, acc:acc, ts:ts, name:myName(), fid:myFid(tripId), kind:'friend', sos:sosActive(), source:fromCentre?'map-centre':'gps'});
     shareState='shared'; justStopped=false; lastShareExpiredAt=null;
     renderSheet(); render();
   }
@@ -883,9 +928,9 @@ var Friends = (function(){
         +'<div class="fm-name">'+esc(f.label||f.name||tf('friends.meetLabel'))+'</div></div>'
         +(stale?'<span class="fm-clock">🕐</span>':'');
     }
-    return '<div class="fm-wrap'+(stale?' stale':'')+'"><div class="fm-circle" style="background:'+esc(f.color||'#7dd3fc')+'"><span>'+esc(initials(f.name))+'</span></div>'
+    return '<div class="fm-wrap'+(stale?' stale':'')+(f.sos?' sos':'')+'"><div class="fm-circle" style="background:'+esc(f.color||'#7dd3fc')+'"><span>'+esc(initials(f.name))+'</span></div>'
       +'<div class="fm-name">'+esc(f.name||t('friend'))+'</div></div>'
-      +(stale?'<span class="fm-clock">🕐</span>':'');
+      +(f.sos?'<span class="fm-sos">SOS</span>':(stale?'<span class="fm-clock">🕐</span>':''));
   }
   function clearMarkers(){
     if(window.L&&window.SFMap&&SFMap.getMap){
@@ -919,7 +964,7 @@ var Friends = (function(){
         // my own shared position ("You (shared HH:MM)")
         var rec2=loadShare();
         if(rec2&&rec2.ts!=null&&freshness(rec2.ts)!=='expired'){
-          var me={id:'__me', kind:'friend', name:t('you'), color:myColor(), lat:rec2.lat, lon:rec2.lon, acc:rec2.acc, ts:rec2.ts};
+          var me={id:'__me', kind:'friend', name:t('you'), color:myColor(), lat:rec2.lat, lon:rec2.lon, acc:rec2.acc, ts:rec2.ts, sos:sosActive()};
           var stale2=freshness(rec2.ts)==='stale';
           var mk2=L.marker([rec2.lat,rec2.lon],{icon:L.divIcon({className:'friend-marker',html:circleHtml(me,stale2),iconSize:[44,64],iconAnchor:[22,52]})}).addTo(map);
           mk2.on('click',function(){ openFriendsSheet('peek'); });
@@ -937,6 +982,47 @@ var Friends = (function(){
     if(d==null) return ageText(f.ts);
     return tf('friends.sharedAgo',{n:n, dist:fmtDist(d)});
   }
+  /* ---- crew ETAs (Feature 1) ----
+     ETA to a friend = the page router's time from MY current start to
+     the friend's last shared point (SFMap.routeQuery — Dijkstra over
+     the piste/lift graph at the current difficulty ceiling, lift waits
+     included, exactly like a planned route). When the point is off the
+     graph (no route), fall back to a slope-aware straight-line
+     estimate: horizontal distance over a speed picked by the elevation
+     difference between the nearest graph nodes (downhill ~300 m/min,
+     uphill/lift ~150 m/min, flat ~72 m/min walking) — labelled in the
+     UI as a rough estimate, never presented as a route time. The
+     friend's position is a snapshot (up to 60 min old); the age line
+     next to the ETA says how old it is. Results are memoised per
+     (friend, point ts, my start) so sheet re-renders stay cheap. */
+  var etaCache = {};
+  function routeEta(f){
+    if(!f || f.lat==null || f.lon==null) return null;
+    if(!window.SFMap || !SFMap.routeQuery) return null;
+    var s=startLL(); if(!s) return null;
+    var key=f.id+'|'+(f.ts||0)+'|'+Math.round(s[0]*2000)+'|'+Math.round(s[1]*2000);
+    if(Object.prototype.hasOwnProperty.call(etaCache, key)) return etaCache[key];
+    var r=null;
+    try{ r=SFMap.routeQuery(f.lat, f.lon); }catch(e){ r=null; }
+    if(Object.keys(etaCache).length>60) etaCache={};
+    etaCache[key]=r;
+    return r;
+  }
+  function etaTextFor(r){
+    if(!r) return '';
+    if(r.minutes!=null && isFinite(r.minutes)){
+      return tf('friends.etaRoute',{min:Math.max(1,Math.round(r.minutes)), eta:fmtClock(Date.now()+r.minutes*60000)});
+    }
+    if(r.distM!=null && isFinite(r.distM)){
+      var per = (r.eleDiff!=null && r.eleDiff<-30) ? 300 : (r.eleDiff!=null && r.eleDiff>30) ? 150 : 72;
+      return tf('friends.etaRough',{min:Math.max(1,Math.round(r.distM/per))});
+    }
+    return '';
+  }
+  function etaLine(f){
+    var r=routeEta(f);
+    return r ? etaTextFor(r) : '';
+  }
   function renderList(){
     var box=$('friendList');
     var n=visibleList().length;
@@ -947,8 +1033,9 @@ var Friends = (function(){
     var html=l.length?'':'<p class="muted">'+esc(t('noFriends'))+'</p>';
     l.forEach(function(f){
       var sub=esc(ageLine(f));
-      html+='<div class="member"><div class="who"><b>'+esc(f.name||t('friend'))+'</b>'
-        +'<small>'+sub+'</small></div>'
+      var eta=etaLine(f);
+      html+='<div class="member"><div class="who"><b>'+(f.sos?'🆘 ':'')+esc(f.name||t('friend'))+'</b>'
+        +'<small>'+sub+'</small>'+(eta?'<small>'+esc(eta)+'</small>':'')+'</div>'
         +'<button class="btn primary" data-fnav="'+esc(f.id)+'">'+esc(t('navigateTo'))+'</button>'
         +'<button class="btn danger" data-fdel="'+esc(f.id)+'">✕</button></div>';
     });
@@ -999,10 +1086,21 @@ var Friends = (function(){
   }
   function peekHtml(f){
     var d=distFromStart(f);
-    var h='<div class="card"><h3>'+esc(f.name||t('friend'))+'</h3>';
+    var h='<div class="card"><h3>'+(f.sos?'🆘 ':'')+esc(f.name||t('friend'))+'</h3>';
+    if(f.sos) h+='<p class="warn" style="border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.12)">'+esc(tf('friends.sosBanner',{name:f.name||t('friend')}))+'</p>';
     h+='<p class="muted">'+esc(ageLine(f));
     if(f.acc!=null) h+=' · <bdi>±'+Math.round(f.acc)+' m</bdi>';
     h+='</p>';
+    var r=routeEta(f);
+    if(r && r.minutes!=null){
+      var liftWord = (lang()==='he') ? (r.lifts===1?'מעלית אחת':(r.lifts+' מעליות')) : (r.lifts===1?'1 lift':(r.lifts+' lifts'));
+      h+='<p class="muted">'+esc(tf('route.summary',{min:Math.max(1,Math.round(r.minutes)),
+        lifts:liftWord,
+        dist:fmtDist(r.distM||0), eta:fmtClock(Date.now()+r.minutes*60000)}))+'</p>'
+        +'<p class="muted">'+esc(tf('route.summaryNote'))+'</p>';
+    } else if(r){
+      h+='<p class="muted">'+esc(etaTextFor(r))+'</p>';
+    }
     if(isFar(f)) h+='<p class="warn">'+esc(tf('friends.farPoint',{resort:cfg.resortName||cfg.slug}))+'</p>';
     h+='<div class="row"><button class="btn primary" data-act="route" data-id="'+esc(f.id)+'">'+esc(tf('friends.routeTo',{name:f.name||t('friend')}))+'</button>'
       +'<button class="btn" data-act="show" data-id="'+esc(f.id)+'">'+esc(tf('friends.showOnMap'))+'</button>'
@@ -1058,12 +1156,14 @@ var Friends = (function(){
       var pt=null;
       for(var i=0;i<pts.length;i++){ if((pts[i].name||'').trim().toLowerCase()===(m.name||'').trim().toLowerCase()){ pt=pts[i]; break; } }
       if(pt) used[pt.id]=true;
-      h+='<div class="member"><div class="who"><b>'+esc(m.name)+'</b><small>'+(pt?esc(ageLine(pt)):esc(tf('friends.noPosition')))+'</small></div>'
+      var meta = pt ? etaLine(pt) : '';
+      h+='<div class="member"><div class="who"><b>'+esc(m.name)+'</b><small>'+(pt?esc(ageLine(pt)):esc(tf('friends.noPosition')))+'</small>'+(meta?'<small>'+esc(meta)+'</small>':'')+'</div>'
         +(pt?'<button class="btn primary" data-act="route" data-id="'+esc(pt.id)+'">'+esc(t('navigateTo'))+'</button>':'')+'</div>';
     });
     pts.forEach(function(f){
       if(used[f.id]) return;
-      h+='<div class="member"><div class="who"><b>'+esc(f.name||t('friend'))+'</b><small>'+esc(ageLine(f))+(isFar(f)?' · '+esc(tf('friends.farPoint',{resort:cfg.resortName||cfg.slug})):'')+'</small></div>'
+      var eta2=etaLine(f);
+      h+='<div class="member"><div class="who"><b>'+(f.sos?'🆘 ':'')+esc(f.name||t('friend'))+'</b><small>'+esc(ageLine(f))+(isFar(f)?' · '+esc(tf('friends.farPoint',{resort:cfg.resortName||cfg.slug})):'')+'</small>'+(eta2?'<small>'+esc(eta2)+'</small>':'')+'</div>'
         +'<button class="btn primary" data-act="route" data-id="'+esc(f.id)+'">'+esc(t('navigateTo'))+'</button>'
         +'<button class="btn danger" data-act="dismiss" data-id="'+esc(f.id)+'">✕</button></div>';
     });
@@ -1098,6 +1198,13 @@ var Friends = (function(){
     var html='';
     if(pendingPrompt) html+=promptHtml(pendingPrompt);
     else if(peekId){ var pf=get(peekId); if(pf) html+=peekHtml(pf); else peekId=null; }
+    /* SOS alerts from crew members sit at the top of the sheet —
+       above my own sharing controls — with a one-tap route to them. */
+    visibleList().filter(function(f){ return f.sos && f.kind==='friend' && f.id!==peekId; }).forEach(function(f){
+      html+='<div class="sos-alert-card"><b>'+esc(tf('friends.sosBanner',{name:f.name||t('friend')}))+'</b>'
+        +'<div class="muted">'+esc(ageLine(f))+'</div>'
+        +'<div class="row"><button class="btn danger" data-act="route" data-id="'+esc(f.id)+'">'+esc(tf('friends.routeTo',{name:f.name||t('friend')}))+'</button></div></div>';
+    });
     html+=shareHtml();
     html+=membersHtml();
     html+='<h3>'+esc(tf('friends.manualTitle'))+'</h3>'
@@ -1328,7 +1435,9 @@ var Friends = (function(){
     shareMySpot:shareMySpot, shareMapCentre:shareMapCentre, stopSharing:stopSharing,
     routeToFriend:routeToFriend, shareMeetingPoint:shareMeetingPoint,
     joinTripFromLink:joinTripFromLink, setMyIdentity:setMyIdentity, myIdentity:myIdentity,
-    syncShareState:syncShareState, loadShare:loadShare, get:get, isVisible:isVisible };
+    syncShareState:syncShareState, loadShare:loadShare, get:get, isVisible:isVisible,
+    shareFix:function(lat,lon,acc,ts,fromCentre){ doShareFix(lat, lon, acc, ts, fromCentre); },
+    sosActive:sosActive, setSosActive:setSosActive, etaLine:etaLine };
 })();
 
 /* ================= Trip groups =================
@@ -1689,6 +1798,69 @@ var SOS = {
     if(waBtn) waBtn.addEventListener('click', function(){
       window.open('https://wa.me/?text='+encodeURIComponent(locText()), '_blank');
     });
+    var crewBox=$('sosCrewBox');
+    if(crewBox) crewBox.addEventListener('click', function(ev){
+      var b=ev.target && ev.target.closest ? ev.target.closest('[data-soscrew]') : null;
+      if(!b) return;
+      if(b.getAttribute('data-soscrew')==='raise') SOS.crewRaise();
+      else if(b.getAttribute('data-soscrew')==='cancel') SOS.crewCancel();
+    });
+  },
+  /* ---- crew SOS (Feature 1) ----
+     Raising sets my local SOS flag and immediately shares a FRESH
+     position; the flag rides that share (link payload + friend_shares
+     is_sos) so every trip member's map flags my marker and their
+     Friends sheet shows the alert. Cancelling shares a fresh non-SOS
+     point, which supersedes the alert point (newest wins) — plus the
+     flag is cleared locally at once. If position sharing was off, the
+     raise turns it on for this point: an SOS that shares nothing
+     would be a lie, and the pane note says exactly that. */
+  crewTripId: function(){
+    var id=(typeof Trips!=='undefined'&&Trips.activeId)?Trips.activeId():null;
+    return (id&&TRIPS[id]&&TRIPS[id].resort===cfg.slug)?id:null;
+  },
+  crewFixAndShare: function(){
+    function centre(){
+      var map=(window.SFMap&&SFMap.getMap)?SFMap.getMap():null;
+      if(map){ var c=map.getCenter(); Friends.shareFix(c.lat, c.lng, null, Date.now(), true); }
+      Friends.render();
+    }
+    if(!('geolocation' in navigator)){ centre(); return; }
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        var c=pos.coords||{};
+        if(c.latitude==null){ centre(); return; }
+        Friends.shareFix(c.latitude, c.longitude, c.accuracy, pos.timestamp||Date.now(), false);
+        Friends.render();
+      }, centre, {enableHighAccuracy:true, timeout:12000, maximumAge:0});
+    }catch(e){ centre(); }
+  },
+  crewRaise: function(){
+    Friends.setSosActive(true);
+    if(SOS.crewTripId()) SOS.crewFixAndShare();
+    toast(t('sos.crewRaised'));
+    SOS.crewRender(); Friends.render();
+  },
+  crewCancel: function(){
+    Friends.setSosActive(false);
+    if(SOS.crewTripId()) SOS.crewFixAndShare();
+    toast(t('sos.crewCleared'));
+    SOS.crewRender(); Friends.render();
+  },
+  crewRender: function(){
+    var box=$('sosCrewBox'); if(!box) return;
+    var active=Friends.sosActive();
+    var h='';
+    if(active){
+      h='<p class="warn" style="border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.12)"><b>'+esc(t('sos.crewActive'))+'</b></p>'
+        +'<div class="row"><button class="btn danger" data-soscrew="cancel">'+esc(t('sos.crewCancel'))+'</button></div>';
+    } else if(SOS.crewTripId()){
+      h='<div class="row"><button class="btn danger block" data-soscrew="raise">'+esc(t('sos.crewRaise'))+'</button></div>';
+    } else {
+      h='<p class="muted">'+esc(t('sos.crewNoTrip'))+'</p>';
+    }
+    h+='<p class="note">'+esc(t('sos.crewNote'))+'</p>';
+    box.innerHTML=h;
   }
 };
 
@@ -1700,6 +1872,7 @@ function renderDynamic(){
   var rb=$('recBtn'); if(rb){ var lbl=rb.querySelector('.reclbl'); if(lbl) lbl.textContent = Rec.isActive()?t('recStop'):t('record'); }
   renderOfflineBadge();
   if(Nav.active) Nav.render();
+  SOS.crewRender();
   var sum=$('pane-summary'); if(sum && sum.classList.contains('active')) Rec.renderSummary();
   // re-label nav bar items
   document.querySelectorAll('#actionbar .navbtn .navlbl[data-i18n]').forEach(function(l){
@@ -1785,8 +1958,14 @@ function init(config){
   document.querySelectorAll('[data-theme-btn]').forEach(function(b){
     b.addEventListener('click', function(){ setTheme(b.getAttribute('data-theme-btn')); });
   });
-  // SOS
+  // SOS (crew section is injected: the pane markup is per-page, the
+  // behaviour is shared)
+  var sosPane=$('pane-sos');
+  if(sosPane && !$('sosCrewBox')){
+    var crewBox=document.createElement('div'); crewBox.id='sosCrewBox'; sosPane.appendChild(crewBox);
+  }
   SOS.wire();
+  SOS.crewRender();
   // friends / trips / hash
   Friends.render();
   Trips.renderChip(); Trips.renderSettings();

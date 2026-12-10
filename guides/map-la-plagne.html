@@ -844,6 +844,24 @@ if (typeof window !== 'undefined') window.SkiRouter = {LEVELS, LIFT_HE, DIFF_HE,
     getStart:function(){ return startCoord ? [startCoord[1], startCoord[0]] : null; },
     setStartLL:function(lat,lon){ setStart([lon,lat], t('start.gps')); },
     getRoute:function(){ return window.__route||null; },
+    /* routeQuery (Features 1+2): non-destructive route summary via
+       findRoute at the current prefs — draws nothing, changes no
+       state. findRoute's totalMin already includes the +5 min lift
+       waits. {minutes:null} = off-graph point; eleDiff lets the
+       caller fall back to a labelled slope-aware estimate. */
+    routeQuery:function(lat,lon){
+      if(!DATA||!GRAPH||!startCoord) return null;
+      var dest=[lon,lat];
+      var sN=nearestNode(GRAPH, startCoord), gN=nearestNode(GRAPH, dest);
+      var sNode=GRAPH.nodes.get(sN.key), gNode=GRAPH.nodes.get(gN.key);
+      var eleDiff=(sNode&&gNode&&sNode.ele!=null&&gNode.ele!=null)?(gNode.ele-sNode.ele):null;
+      var r=findRoute(GRAPH, startCoord, dest, routeOpts());
+      if(!r) return {minutes:null, lifts:0, distM:Math.round(haversineM(startCoord, dest)), eleDiff:eleDiff, steps:[]};
+      var lifts=r.steps.filter(function(s){ return s.kind==='lift'&&!s.descend; }).length;
+      var distM=r.steps.reduce(function(a,s){ return a+(s.length_m||0); },0);
+      return {minutes:Math.round(r.totalMin*10)/10, lifts:lifts, distM:Math.round(distM), eleDiff:eleDiff,
+        steps:r.steps.map(function(s){ return {kind:s.kind, name:s.name||'', difficulty:s.difficulty||null, lift_type:s.lift_type||null, dist:s.length_m||0, time:s.minutes||0}; })};
+    },
     clearRoute:function(){ clearNav(); },
     saveOffline:function(){ cacheTiles(); },
     rerouteFrom:function(lat,lon){ setStart([lon,lat], t('start.gps')); if(destCoord){ computeRoute(); return !!window.__route; } return false; },

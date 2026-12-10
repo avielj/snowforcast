@@ -25,6 +25,10 @@
                          display_name text, lat double, lon double,
                          accuracy_m double, source 'gps'|'map-centre',
                          is_meeting_point boolean, label text,
+                         is_sos boolean (v1.4, supabase/ski-sos-v1.4.sql —
+                         OPTIONAL: sent only for SOS shares, retried
+                         without it on PGRST204, so sync works before
+                         the column exists),
                          shared_at timestamptz,
                          expires_at timestamptz (plain column, set by
                          a BEFORE INSERT trigger to shared_at + 60 min
@@ -440,6 +444,7 @@ function onLocalShare(share){
   var u = getUser(); if(!u || !share || !share.trip) return Promise.resolve(false);
   return enqueue('share.insert', { trip:share.trip, userId:u.id,
     displayName:share.name||displayName(), kind:share.kind||'friend', label:share.label||null,
+    sos:!!share.sos,
     resort:currentSlug(), lat:share.lat, lon:share.lon, acc:share.acc==null?null:share.acc,
     source:(share.source||'gps'), sharedAt:iso(share.ts||Date.now()) });
 }
@@ -765,10 +770,20 @@ function tableOp(client, op){
   if(op.type==='share.insert'){
     var tsid = getTripUuid(p.trip);
     if(!tsid) return Promise.resolve({error:{message:'no server trip uuid for '+p.trip, code:'SF_NO_TRIP'}});
-    return client.from('friend_shares').insert({ trip_id:tsid, user_id:p.userId,
+    var shareRow = { trip_id:tsid, user_id:p.userId,
       display_name:p.displayName, lat:p.lat, lon:p.lon,
       accuracy_m:p.acc, source:(p.source==='map-centre'?'map-centre':'gps'),
-      is_meeting_point:(p.kind==='meet'), label:p.label||null, shared_at:p.sharedAt });
+      is_meeting_point:(p.kind==='meet'), label:p.label||null, shared_at:p.sharedAt };
+    if(!p.sos) return client.from('friend_shares').insert(shareRow);
+    // SOS share (v1.4): is_sos rides along ONLY when raised. If the
+    // column does not exist yet (SQL not applied), PostgREST answers
+    // PGRST204 — retry without it: the position still syncs, the SOS
+    // flag just stays local/link-only until the column lands.
+    var sosRow = Object.assign({}, shareRow, { is_sos:true });
+    return client.from('friend_shares').insert(sosRow).then(function(res){
+      if(res.error && res.error.code==='PGRST204') return client.from('friend_shares').insert(shareRow);
+      return res;
+    });
   }
   if(op.type==='share.delete'){
     var dsid = getTripUuid(p.trip);
@@ -993,6 +1008,7 @@ function pullSharesIntoLocal(localTripId, rows, me){
       SF.Friends.upsertFriend({ v:1, kind:(r.is_meeting_point?'meet':'friend'), fid:fid,
         from:r.display_name||'', trip:localTripId, lat:r.lat, lon:r.lon,
         acc:(r.accuracy_m==null?null:r.accuracy_m), ts:ts, label:r.label||null,
+        sos:!!r.is_sos,
         resort:r.resort||currentSlug() }, 'sync');
     }catch(e){}
   });

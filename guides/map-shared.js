@@ -1098,6 +1098,18 @@ var Friends = (function(){
         lifts:liftWord,
         dist:fmtDist(r.distM||0), eta:fmtClock(Date.now()+r.minutes*60000)}))+'</p>'
         +'<p class="muted">'+esc(tf('route.summaryNote'))+'</p>';
+      if(r.steps && r.steps.length){
+        var dots={green:'🟢',blue:'🔵',red:'🔴',black:'⚫'};
+        h+='<ol class="peek-steps">';
+        r.steps.slice(0,4).forEach(function(s){
+          var label = s.kind==='lift' ? ('🚡 '+(lang()==='he'?'מעלית ':'Lift ')+(s.name||''))
+            : s.kind==='walk' ? ('🚶 '+fmtDist(s.dist||0))
+            : ('⛷️ '+(dots[s.difficulty]||'')+' '+(s.name||t('navOnPiste')));
+          h+='<li>'+esc(label)+' · '+esc(fmtDist(s.dist||0))+' · '+esc(fmtDur((s.time||0)*60))+'</li>';
+        });
+        if(r.steps.length>4) h+='<li>…</li>';
+        h+='</ol>';
+      }
     } else if(r){
       h+='<p class="muted">'+esc(etaTextFor(r))+'</p>';
     }

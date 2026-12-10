@@ -8,7 +8,7 @@
    this resort's own old caches (prefix match) — visiting one resort never
    wipes another's offline map. To ship a map-page update,
    bump CACHE below so clients re-install and re-precache the fresh shell. */
-const CACHE = 'laplagne-map-v6';
+const CACHE = 'laplagne-map-v7';
 const PREFIX = 'laplagne-';
 const SHELL = [
   '/guides/map-la-plagne',
@@ -20,6 +20,7 @@ const SHELL = [
   '/guides/supabase-config.js',
   '/guides/sf-auth.js',
   '/guides/sf-gate.js',
+  '/guides/sf-guide.js',
   '/guides/favicon.svg',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',

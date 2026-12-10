@@ -17,6 +17,7 @@
 <script src="sf-recap.js"></script>
 <script src="sf-friends.js"></script>
 <script src="sf-share.js"></script>
+<script src="sf-daycard.js"></script>
 <title>סיכומי גלישה — SnowForecast</title>
 <meta name="description" content="סיכומי גלישה, חופשות, לוח תוצאות פרטי וניהול חברים — SnowForecast.">
 </head>
@@ -143,11 +144,22 @@ function bindDayButtons(root){
         }
       } else if(act==='share-day'){ SH.shareDay(d); }
       else if(act==='card-day'){
-        SH.dayCardPNG(d, d.resort).then(function(blob){
-          if(!blob) return;
-          var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='snowforecast-'+day+'.png';
-          document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        });
+        /* Feature 3: the full Day Card / Heat Map builder (formats,
+           heat style, group photo). Server days may not have their
+           tracks locally yet — fetch them first, like the detail view.
+           Fallback: the older stats-only PNG in sf-share.js. */
+        var openCard=function(){
+          if(window.SFDayCard){ SFDayCard.open(d); return; }
+          SH.dayCardPNG(d, d.resort).then(function(blob){
+            if(!blob) return;
+            var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='snowforecast-'+day+'.png';
+            document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+          });
+        };
+        var hasPoints=(d.tracks||[]).some(function(tr){ return tr.points && tr.points.length>1; });
+        if(!hasPoints && d.server && R.fetchDayRecordings){
+          R.fetchDayRecordings(d.date, d.resort).then(function(trs){ if(trs && trs.length) d.tracks=trs; openCard(); });
+        } else openCard();
       } else if(act==='gpx-day'){ R.download('snowforecast-'+day+'.gpx', R.gpxForDay(d)); }
     });
   });

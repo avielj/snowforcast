@@ -1,34 +1,235 @@
 {
+  "days": [
+    {
+      "name": "Sunday",
+      "date": "20",
+      "am": {
+        "condition": "snow showers",
+        "temperature": "-4.0",
+        "feels_like": "-8.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "10.0 km/h N"
+      },
+      "pm": {
+        "condition": "light snow",
+        "temperature": "-4.0",
+        "feels_like": "-9.0",
+        "snow": "5",
+        "rain": "0",
+        "wind": "10.0 km/h NE"
+      },
+      "night": {
+        "condition": "mod snow",
+        "temperature": "-6.0",
+        "feels_like": "-12.0",
+        "snow": "6",
+        "rain": "0",
+        "wind": "10.0 km/h SE"
+      }
+    },
+    {
+      "name": "Monday",
+      "date": "21",
+      "am": {
+        "condition": "light snow",
+        "temperature": "-6.0",
+        "feels_like": "-11.0",
+        "snow": "1",
+        "rain": "0",
+        "wind": "10.0 km/h S"
+      },
+      "pm": {
+        "condition": "light snow",
+        "temperature": "-6.0",
+        "feels_like": "-10.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "10.0 km/h S"
+      },
+      "night": {
+        "condition": "light snow",
+        "temperature": "-4.0",
+        "feels_like": "-6.0",
+        "snow": "1",
+        "rain": "0",
+        "wind": "10.0 km/h N"
+      }
+    },
+    {
+      "name": "Tuesday",
+      "date": "22",
+      "am": {
+        "condition": "light snow",
+        "temperature": "-5.0",
+        "feels_like": "-8.0",
+        "snow": "4",
+        "rain": "0",
+        "wind": "5.0 km/h NE"
+      },
+      "pm": {
+        "condition": "light snow",
+        "temperature": "-6.0",
+        "feels_like": "-9.0",
+        "snow": "1",
+        "rain": "0",
+        "wind": "5.0 km/h S"
+      },
+      "night": {
+        "condition": "snow showers",
+        "temperature": "-5.0",
+        "feels_like": "-10.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "10.0 km/h S"
+      }
+    },
+    {
+      "name": "Wednesday",
+      "date": "23",
+      "am": {
+        "condition": "light snow",
+        "temperature": "-4.0",
+        "feels_like": "-9.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "15.0 km/h S"
+      },
+      "pm": {
+        "condition": "part cloud",
+        "temperature": "-5.0",
+        "feels_like": "-11.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "15.0 km/h S"
+      },
+      "night": {
+        "condition": "clear",
+        "temperature": "-3.0",
+        "feels_like": "-10.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      }
+    },
+    {
+      "name": "Thursday",
+      "date": "24",
+      "am": {
+        "condition": "clear",
+        "temperature": "0.0",
+        "feels_like": "-6.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      },
+      "pm": {
+        "condition": "clear",
+        "temperature": "-1.0",
+        "feels_like": "-8.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      },
+      "night": {
+        "condition": "clear",
+        "temperature": "-1.0",
+        "feels_like": "-8.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      }
+    },
+    {
+      "name": "Friday",
+      "date": "25",
+      "am": {
+        "condition": "clear",
+        "temperature": "2.0",
+        "feels_like": "-4.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      },
+      "pm": {
+        "condition": "clear",
+        "temperature": "1.0",
+        "feels_like": "-6.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h S"
+      },
+      "night": null
+    },
+    {
+      "name": "Saturday",
+      "date": "26",
+      "am": {
+        "condition": "cloud",
+        "temperature": "2.3",
+        "feels_like": "-0.7",
+        "snow": "0",
+        "rain": "0.0",
+        "wind": "10.0 km/h W"
+      },
+      "pm": {
+        "condition": "cloud",
+        "temperature": "4.4",
+        "feels_like": "2.4",
+        "snow": "0",
+        "rain": "0.0",
+        "wind": "10.0 km/h W"
+      },
+      "night": {
+        "condition": "cloud",
+        "temperature": "3.4",
+        "feels_like": "-0.6",
+        "snow": "0",
+        "rain": "0.0",
+        "wind": "5.0 km/h W"
+      }
+    }
+  ],
+  "last_updated": "2026-12-20T09:00:50.586651",
+  "resort": "Alpe-d-Huez",
+  "elevation": "mid",
+  "snow_conditions": {
+    "Top snow depth": "200cm",
+    "Bottom snow depth": "97cm",
+    "Fresh snowfall depth": "5cm",
+    "Last snowfall": "19 Dec 2026",
+    "Snow Alerts": "Create Alert"
+  },
   "extended": {
     "extended_forecast": [
       {
         "date": "2026-12-20",
         "day_name": "Sunday",
-        "temp_max": -3.8,
-        "temp_min": -7.6,
-        "precipitation": 21.9,
+        "temp_max": -3.6,
+        "temp_min": -7.4,
+        "precipitation": 23.1,
         "rain": 0.0,
-        "snowfall": 15.3,
+        "snowfall": 16.0,
         "weather_code": 86,
-        "freezing_level_min": 1830.0,
-        "freezing_level_max": 2020.0,
+        "freezing_level_min": 1820.0,
+        "freezing_level_max": 2010.0,
         "snowfall_range": [
-          6.9,
-          28.8
+          5.9,
+          21.7
         ],
         "snowfall_sources": 11,
         "snowfall_models": {
-          "openmeteo_best_match": 15.26,
-          "meteofrance_seamless": 9.68,
-          "icon_seamless": 15.26,
-          "ecmwf_ifs025": 26.18,
-          "gfs_seamless": 28.77,
-          "gem_seamless": 12.11,
-          "jma_seamless": 12.88,
+          "openmeteo_best_match": 16.03,
+          "meteofrance_seamless": 10.55,
+          "icon_seamless": 16.03,
+          "ecmwf_ifs025": 20.58,
+          "gfs_seamless": 16.38,
+          "gem_seamless": 14.84,
+          "jma_seamless": 12.32,
           "ukmo_seamless": 20.23,
-          "met_norway": 14.1,
-          "ensemble_median": 11.8,
-          "ecmwf_ensemble_median": 16.5
+          "met_norway": 8.4,
+          "ensemble_median": 9.9,
+          "ecmwf_ensemble_median": 17.0
         },
         "snowfall_outliers": []
       },
@@ -36,30 +237,30 @@
         "date": "2026-12-21",
         "day_name": "Monday",
         "temp_max": -6.2,
-        "temp_min": -11.2,
-        "precipitation": 5.15,
+        "temp_min": -11.0,
+        "precipitation": 6.63,
         "rain": 0.0,
-        "snowfall": 4.7,
-        "weather_code": 85,
-        "freezing_level_min": 1765.0,
-        "freezing_level_max": 1862.5,
+        "snowfall": 4.4,
+        "weather_code": 86,
+        "freezing_level_min": 1770.0,
+        "freezing_level_max": 1840.0,
         "snowfall_range": [
-          1.7,
-          9.8
+          1.5,
+          8.3
         ],
         "snowfall_sources": 11,
         "snowfall_models": {
-          "openmeteo_best_match": 3.6,
-          "meteofrance_seamless": 8.4,
-          "icon_seamless": 3.54,
-          "ecmwf_ifs025": 6.23,
-          "gfs_seamless": 1.68,
-          "gem_seamless": 1.82,
-          "jma_seamless": 8.33,
+          "openmeteo_best_match": 4.57,
+          "meteofrance_seamless": 6.86,
+          "icon_seamless": 4.41,
+          "ecmwf_ifs025": 3.64,
+          "gfs_seamless": 2.94,
+          "gem_seamless": 1.54,
+          "jma_seamless": 8.26,
           "ukmo_seamless": 7.35,
-          "met_norway": 9.8,
-          "ensemble_median": 5.2,
-          "ecmwf_ensemble_median": 4.7
+          "met_norway": 5.5,
+          "ensemble_median": 5.5,
+          "ecmwf_ensemble_median": 4.1
         },
         "snowfall_outliers": []
       },
@@ -67,47 +268,47 @@
         "date": "2026-12-22",
         "day_name": "Tuesday",
         "temp_max": -5.5,
-        "temp_min": -9.7,
-        "precipitation": 11.6,
+        "temp_min": -9.6,
+        "precipitation": 13.35,
         "rain": 0.0,
-        "snowfall": 6.0,
-        "weather_code": 77,
-        "freezing_level_min": 1750.0,
+        "snowfall": 5.4,
+        "weather_code": 73,
+        "freezing_level_min": 1790.0,
         "freezing_level_max": 1860.0,
         "snowfall_range": [
-          0.0,
-          13.4
+          0.2,
+          11.7
         ],
         "snowfall_sources": 11,
         "snowfall_models": {
-          "openmeteo_best_match": 8.12,
-          "meteofrance_seamless": 5.6,
-          "icon_seamless": 8.12,
-          "ecmwf_ifs025": 8.96,
-          "gfs_seamless": 2.17,
-          "gem_seamless": 6.02,
-          "jma_seamless": 5.67,
+          "openmeteo_best_match": 9.34,
+          "meteofrance_seamless": 4.38,
+          "icon_seamless": 9.34,
+          "ecmwf_ifs025": 5.39,
+          "gfs_seamless": 3.57,
+          "gem_seamless": 5.18,
+          "jma_seamless": 4.76,
           "ukmo_seamless": 5.88,
-          "met_norway": 13.0,
-          "ensemble_median": 4.5,
-          "ecmwf_ensemble_median": 8.7
+          "met_norway": 7.7,
+          "ensemble_median": 3.4,
+          "ecmwf_ensemble_median": 7.0
         },
         "snowfall_outliers": []
       },
       {
         "date": "2026-12-23",
         "day_name": "Wednesday",
-        "temp_max": -4.9,
-        "temp_min": -10.8,
+        "temp_max": -5.2,
+        "temp_min": -10.3,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
         "weather_code": 3,
-        "freezing_level_min": 1850.0,
-        "freezing_level_max": 2250.0,
+        "freezing_level_min": 1800.0,
+        "freezing_level_max": 2000.0,
         "snowfall_range": [
           0.0,
-          1.6
+          1.9
         ],
         "snowfall_sources": 11,
         "snowfall_models": {
@@ -117,10 +318,10 @@
           "ecmwf_ifs025": 0.0,
           "gfs_seamless": 0.0,
           "gem_seamless": 0.0,
-          "jma_seamless": 1.61,
+          "jma_seamless": 0.35,
           "ukmo_seamless": 0.0,
           "met_norway": 0.0,
-          "ensemble_median": 0.2,
+          "ensemble_median": 0.3,
           "ecmwf_ensemble_median": 0.0
         },
         "snowfall_outliers": []
@@ -128,23 +329,23 @@
       {
         "date": "2026-12-24",
         "day_name": "Thursday",
-        "temp_max": -0.8,
-        "temp_min": -9.2,
+        "temp_max": -0.6,
+        "temp_min": -10.1,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
         "weather_code": 3,
-        "freezing_level_min": 2450.0,
-        "freezing_level_max": 3290.0,
+        "freezing_level_min": 2040.0,
+        "freezing_level_max": 2510.0,
         "snowfall_range": [
           0.0,
-          5.4
+          12.9
         ],
         "snowfall_sources": 10,
         "snowfall_models": {
           "openmeteo_best_match": 0.0,
           "icon_seamless": 0.0,
-          "ecmwf_ifs025": 0.07,
+          "ecmwf_ifs025": 0.0,
           "gfs_seamless": 0.0,
           "gem_seamless": 0.0,
           "jma_seamless": 0.0,
@@ -158,23 +359,23 @@
       {
         "date": "2026-12-25",
         "day_name": "Friday",
-        "temp_max": 0.3,
-        "temp_min": -6.0,
+        "temp_max": 0.9,
+        "temp_min": -7.8,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
-        "weather_code": 1,
-        "freezing_level_min": 3260.0,
-        "freezing_level_max": 3370.0,
+        "weather_code": 3,
+        "freezing_level_min": 2407.5,
+        "freezing_level_max": 3720.0,
         "snowfall_range": [
           0.0,
-          0.4
+          0.8
         ],
         "snowfall_sources": 10,
         "snowfall_models": {
           "openmeteo_best_match": 0.0,
           "icon_seamless": 0.0,
-          "ecmwf_ifs025": 0.42,
+          "ecmwf_ifs025": 0.35,
           "gfs_seamless": 0.0,
           "gem_seamless": 0.0,
           "jma_seamless": 0.0,
@@ -188,14 +389,14 @@
       {
         "date": "2026-12-26",
         "day_name": "Saturday",
-        "temp_max": 4.0,
-        "temp_min": -4.4,
+        "temp_max": 4.4,
+        "temp_min": -4.8,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
-        "weather_code": 0,
-        "freezing_level_min": 2685.0,
-        "freezing_level_max": 3430.0,
+        "weather_code": 3,
+        "freezing_level_min": 3470.0,
+        "freezing_level_max": 4080.0,
         "snowfall_range": [
           0.0,
           0.5
@@ -217,24 +418,24 @@
       {
         "date": "2026-12-27",
         "day_name": "Sunday",
-        "temp_max": -1.3,
-        "temp_min": -13.7,
-        "precipitation": 4.8,
+        "temp_max": -3.5,
+        "temp_min": -10.1,
+        "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.1,
-        "weather_code": 73,
-        "freezing_level_min": 1250.0,
-        "freezing_level_max": 3690.0,
+        "weather_code": 3,
+        "freezing_level_min": 940.0,
+        "freezing_level_max": 3420.0,
         "snowfall_range": [
           0.0,
           8.4
         ],
         "snowfall_sources": 8,
         "snowfall_models": {
-          "openmeteo_best_match": 3.36,
-          "ecmwf_ifs025": 6.02,
-          "gfs_seamless": 0.0,
-          "gem_seamless": 0.0,
+          "openmeteo_best_match": 0.0,
+          "ecmwf_ifs025": 0.84,
+          "gfs_seamless": 2.94,
+          "gem_seamless": 0.7,
           "jma_seamless": 2.52,
           "met_norway": 8.4,
           "ensemble_median": 0.0,
@@ -245,24 +446,24 @@
       {
         "date": "2026-12-28",
         "day_name": "Monday",
-        "temp_max": -4.8,
-        "temp_min": -15.2,
+        "temp_max": -2.5,
+        "temp_min": -11.3,
         "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
         "weather_code": 45,
-        "freezing_level_min": 660.0,
-        "freezing_level_max": 1630.0,
+        "freezing_level_min": 510.0,
+        "freezing_level_max": 1780.0,
         "snowfall_range": [
           0.0,
-          0.9
+          1.2
         ],
         "snowfall_sources": 8,
         "snowfall_models": {
           "openmeteo_best_match": 0.0,
           "ecmwf_ifs025": 0.0,
           "gfs_seamless": 0.0,
-          "gem_seamless": 0.0,
+          "gem_seamless": 0.35,
           "jma_seamless": 0.91,
           "met_norway": 0.0,
           "ensemble_median": 0.0,
@@ -273,23 +474,24 @@
       {
         "date": "2026-12-29",
         "day_name": "Tuesday",
-        "temp_max": -2.8,
-        "temp_min": -12.4,
-        "precipitation": 0.4,
+        "temp_max": -0.2,
+        "temp_min": -9.4,
+        "precipitation": 0.0,
         "rain": 0.0,
         "snowfall": 0.0,
-        "weather_code": 71,
+        "weather_code": 0,
         "freezing_level_min": 550.0,
-        "freezing_level_max": 1540.0,
+        "freezing_level_max": 1500.0,
         "snowfall_range": [
           0.0,
           3.8
         ],
-        "snowfall_sources": 7,
+        "snowfall_sources": 8,
         "snowfall_models": {
-          "openmeteo_best_match": 0.28,
+          "openmeteo_best_match": 0.0,
           "ecmwf_ifs025": 0.0,
           "gfs_seamless": 0.0,
+          "gem_seamless": 0.0,
           "jma_seamless": 0.0,
           "met_norway": 0.0,
           "ensemble_median": 0.0,
@@ -300,25 +502,25 @@
       {
         "date": "2026-12-30",
         "day_name": "Wednesday",
-        "temp_max": -4.6,
-        "temp_min": -17.7,
-        "precipitation": 4.4,
+        "temp_max": 2.9,
+        "temp_min": -9.8,
+        "precipitation": 0.0,
         "rain": 0.0,
-        "snowfall": 1.2,
-        "weather_code": 73,
-        "freezing_level_min": 530.0,
-        "freezing_level_max": 1620.0,
+        "snowfall": 0.3,
+        "weather_code": 3,
+        "freezing_level_min": 570.0,
+        "freezing_level_max": 1490.0,
         "snowfall_range": [
           0.0,
           19.6
         ],
         "snowfall_sources": 6,
         "snowfall_models": {
-          "openmeteo_best_match": 3.08,
-          "ecmwf_ifs025": 2.94,
+          "openmeteo_best_match": 0.0,
+          "ecmwf_ifs025": 0.0,
           "gfs_seamless": 0.0,
           "jma_seamless": 2.8,
-          "ensemble_median": 0.0,
+          "ensemble_median": 0.3,
           "ecmwf_ensemble_median": 1.2
         },
         "snowfall_outliers": []
@@ -326,24 +528,24 @@
       {
         "date": "2026-12-31",
         "day_name": "Thursday",
-        "temp_max": -2.7,
-        "temp_min": -17.7,
-        "precipitation": 0.8,
+        "temp_max": -2.6,
+        "temp_min": -11.2,
+        "precipitation": 6.6,
         "rain": 0.0,
-        "snowfall": 0.1,
-        "weather_code": 71,
-        "freezing_level_min": 510.0,
-        "freezing_level_max": 1530.0,
+        "snowfall": 2.7,
+        "weather_code": 73,
+        "freezing_level_min": 580.0,
+        "freezing_level_max": 1770.0,
         "snowfall_range": [
           0.0,
           20.3
         ],
         "snowfall_sources": 5,
         "snowfall_models": {
-          "openmeteo_best_match": 0.56,
-          "ecmwf_ifs025": 0.0,
+          "openmeteo_best_match": 4.62,
+          "ecmwf_ifs025": 2.66,
           "gfs_seamless": 0.0,
-          "ensemble_median": 0.1,
+          "ensemble_median": 0.0,
           "ecmwf_ensemble_median": 3.7
         },
         "snowfall_outliers": []
@@ -351,293 +553,106 @@
       {
         "date": "2027-01-01",
         "day_name": "Friday",
-        "temp_max": -5.9,
-        "temp_min": -16.7,
-        "precipitation": 17.8,
+        "temp_max": -3.9,
+        "temp_min": -10.6,
+        "precipitation": 18.4,
         "rain": 0.0,
         "snowfall": 4.1,
-        "weather_code": 75,
-        "freezing_level_min": 500.0,
-        "freezing_level_max": 1850.0,
+        "weather_code": 86,
+        "freezing_level_min": 810.0,
+        "freezing_level_max": 2250.0,
         "snowfall_range": [
           0.0,
           18.0
         ],
         "snowfall_sources": 5,
         "snowfall_models": {
-          "openmeteo_best_match": 12.46,
-          "ecmwf_ifs025": 10.5,
-          "gfs_seamless": 8.12,
+          "openmeteo_best_match": 12.88,
+          "ecmwf_ifs025": 16.8,
+          "gfs_seamless": 0.0,
           "ensemble_median": 0.1,
           "ecmwf_ensemble_median": 4.1
         },
-        "snowfall_outliers": []
+        "snowfall_outliers": [
+          "ecmwf_ifs025"
+        ]
       },
       {
         "date": "2027-01-02",
         "day_name": "Saturday",
-        "temp_max": -5.1,
-        "temp_min": -17.9,
-        "precipitation": 7.4,
+        "temp_max": -9.7,
+        "temp_min": -20.6,
+        "precipitation": 0.8,
         "rain": 0.0,
-        "snowfall": 4.9,
-        "weather_code": 86,
-        "freezing_level_min": 1530.0,
-        "freezing_level_max": 2650.0,
+        "snowfall": 1.7,
+        "weather_code": 71,
+        "freezing_level_min": 780.0,
+        "freezing_level_max": 2380.0,
         "snowfall_range": [
           0.0,
           14.6
         ],
         "snowfall_sources": 5,
         "snowfall_models": {
-          "openmeteo_best_match": 4.9,
-          "ecmwf_ifs025": 0.7,
-          "gfs_seamless": 16.03,
-          "ensemble_median": 0.2,
+          "openmeteo_best_match": 0.56,
+          "ecmwf_ifs025": 1.68,
+          "gfs_seamless": 0.0,
+          "ensemble_median": 0.0,
           "ecmwf_ensemble_median": 5.0
         },
-        "snowfall_outliers": [
-          "gfs_seamless"
-        ]
+        "snowfall_outliers": []
       },
       {
         "date": "2027-01-03",
         "day_name": "Sunday",
-        "temp_max": -2.4,
-        "temp_min": -12.4,
-        "precipitation": 4.45,
+        "temp_max": -6.9,
+        "temp_min": -20.6,
+        "precipitation": 0.0,
         "rain": 0.0,
-        "snowfall": 1.7,
-        "weather_code": 86,
-        "freezing_level_min": 850.0,
-        "freezing_level_max": 2630.0,
+        "snowfall": 0.0,
+        "weather_code": 3,
+        "freezing_level_min": 610.0,
+        "freezing_level_max": 1460.0,
         "snowfall_range": [
-          1.7,
-          3.0
+          0.0,
+          0.0
         ],
-        "snowfall_sources": 2,
+        "snowfall_sources": 3,
         "snowfall_models": {
-          "openmeteo_best_match": 2.97,
-          "gfs_seamless": 1.68
+          "openmeteo_best_match": 0.0,
+          "ecmwf_ifs025": 0.0,
+          "gfs_seamless": 0.0
         },
         "snowfall_outliers": []
       },
       {
         "date": "2027-01-04",
         "day_name": "Monday",
-        "temp_max": null,
-        "temp_min": null,
-        "precipitation": null,
-        "rain": null,
-        "snowfall": null,
-        "weather_code": null,
-        "freezing_level_min": 1340.0,
-        "freezing_level_max": 2510.0
+        "temp_max": -2.8,
+        "temp_min": -13.1,
+        "precipitation": 0.0,
+        "rain": 0.0,
+        "snowfall": 0.0,
+        "weather_code": 1,
+        "freezing_level_min": 540.0,
+        "freezing_level_max": 1770.0,
+        "snowfall_range": [
+          0.0,
+          0.0
+        ],
+        "snowfall_sources": 2,
+        "snowfall_models": {
+          "openmeteo_best_match": 0.0,
+          "gfs_seamless": 0.0
+        },
+        "snowfall_outliers": []
       }
     ],
-    "last_updated": "2026-12-20T02:42:09.014844",
+    "last_updated": "2026-12-20T09:00:50.723437",
     "source": "OpenMeteo",
     "elevation": 2350.0,
     "elevation_used": 2350
   },
-  "days": [
-    {
-      "name": "Sunday",
-      "date": "20",
-      "am": {
-        "condition": "snow showers",
-        "temperature": "-6.8",
-        "feels_like": "-9.8",
-        "snow": "4.6",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "snow showers",
-        "temperature": "-3.8",
-        "feels_like": "-5.8",
-        "snow": "3.1",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "snow showers",
-        "temperature": "-5.3",
-        "feels_like": "-9.3",
-        "snow": "7.6",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Monday",
-      "date": "21",
-      "am": {
-        "condition": "snow showers",
-        "temperature": "-7.5",
-        "feels_like": "-10.5",
-        "snow": "1.1",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "snow showers",
-        "temperature": "-5.9",
-        "feels_like": "-7.9",
-        "snow": "0.7",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "snow showers",
-        "temperature": "-6.7",
-        "feels_like": "-10.7",
-        "snow": "1.8",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Tuesday",
-      "date": "22",
-      "am": {
-        "condition": "snow",
-        "temperature": "-7.2",
-        "feels_like": "-10.2",
-        "snow": "2.4",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "snow",
-        "temperature": "-5.5",
-        "feels_like": "-7.5",
-        "snow": "1.6",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "snow",
-        "temperature": "-6.3",
-        "feels_like": "-10.3",
-        "snow": "4.1",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Wednesday",
-      "date": "23",
-      "am": {
-        "condition": "cloud",
-        "temperature": "-5.9",
-        "feels_like": "-8.9",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "cloud",
-        "temperature": "-2.0",
-        "feels_like": "-4.0",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "cloud",
-        "temperature": "-4.0",
-        "feels_like": "-8.0",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Thursday",
-      "date": "24",
-      "am": {
-        "condition": "cloud",
-        "temperature": "-2.0",
-        "feels_like": "-5.0",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "cloud",
-        "temperature": "1.4",
-        "feels_like": "-0.6",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "cloud",
-        "temperature": "-0.3",
-        "feels_like": "-4.3",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Friday",
-      "date": "25",
-      "am": {
-        "condition": "clear",
-        "temperature": "-0.5",
-        "feels_like": "-3.5",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "clear",
-        "temperature": "3.5",
-        "feels_like": "1.5",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "clear",
-        "temperature": "1.5",
-        "feels_like": "-2.5",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    },
-    {
-      "name": "Saturday",
-      "date": "26",
-      "am": {
-        "condition": "clear",
-        "temperature": "-3.5",
-        "feels_like": "-6.5",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "pm": {
-        "condition": "clear",
-        "temperature": "4.0",
-        "feels_like": "2.0",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "10.0 km/h W"
-      },
-      "night": {
-        "condition": "clear",
-        "temperature": "0.2",
-        "feels_like": "-3.8",
-        "snow": "0",
-        "rain": "0.0",
-        "wind": "5.0 km/h W"
-      }
-    }
-  ],
   "consensus": {
     "method": "skill-weighted median",
     "models": [
@@ -666,6 +681,6 @@
       "ensemble_median": 0.862,
       "ecmwf_ensemble_median": 1.515
     },
-    "generated": "2026-12-20T02:42:11.119188"
+    "generated": "2026-12-20T09:01:59.427725"
   }
 }

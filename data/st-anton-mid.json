@@ -1,17 +1,9 @@
 {
   "days": [
     {
-      "name": "Monday",
+      "name": "Mon",
       "date": "21",
       "am": {
-        "condition": "mod snow",
-        "temperature": "-4.0",
-        "feels_like": "-6.0",
-        "snow": "6",
-        "rain": "0",
-        "wind": "5.0 km/h SE"
-      },
-      "pm": {
         "condition": "light snow",
         "temperature": "-5.0",
         "feels_like": "-6.0",
@@ -19,41 +11,49 @@
         "rain": "0",
         "wind": "5.0 km/h SE"
       },
-      "night": {
+      "pm": {
         "condition": "clear",
-        "temperature": "-7.0",
+        "temperature": "-6.0",
         "feels_like": "-12.0",
         "snow": "0",
         "rain": "0",
-        "wind": "10.0 km/h NW"
-      }
-    },
-    {
-      "name": "Tuesday",
-      "date": "22",
-      "am": {
+        "wind": "5.0 km/h NW"
+      },
+      "night": {
         "condition": "clear",
         "temperature": "-3.0",
         "feels_like": "-9.0",
         "snow": "0",
         "rain": "0",
         "wind": "10.0 km/h N"
-      },
-      "pm": {
-        "condition": "clear",
+      }
+    },
+    {
+      "name": "Tuesday",
+      "date": "22",
+      "am": {
+        "condition": "part cloud",
         "temperature": "-5.0",
         "feels_like": "-7.0",
         "snow": "0",
         "rain": "0",
-        "wind": "0.0 km/h S"
+        "wind": "0.0 km/h SE"
       },
-      "night": {
-        "condition": "clear",
+      "pm": {
+        "condition": "snow showers",
         "temperature": "-7.0",
-        "feels_like": "-9.0",
+        "feels_like": "-8.0",
         "snow": "0",
         "rain": "0",
-        "wind": "0.0 km/h W"
+        "wind": "0.0 km/h E"
+      },
+      "night": {
+        "condition": "light snow",
+        "temperature": "-4.0",
+        "feels_like": "-7.0",
+        "snow": "1",
+        "rain": "0",
+        "wind": "5.0 km/h SE"
       }
     },
     {
@@ -61,55 +61,55 @@
       "date": "23",
       "am": {
         "condition": "light snow",
-        "temperature": "-4.0",
-        "feels_like": "-8.0",
+        "temperature": "-5.0",
+        "feels_like": "-10.0",
         "snow": "0",
         "rain": "0",
         "wind": "5.0 km/h SE"
       },
       "pm": {
-        "condition": "light snow",
-        "temperature": "-5.0",
-        "feels_like": "-9.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "5.0 km/h SE"
-      },
-      "night": {
         "condition": "cloud",
-        "temperature": "-5.0",
-        "feels_like": "-8.0",
+        "temperature": "-3.0",
+        "feels_like": "-10.0",
         "snow": "0",
         "rain": "0",
         "wind": "5.0 km/h E"
+      },
+      "night": {
+        "condition": "cloud",
+        "temperature": "0.0",
+        "feels_like": "-4.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "5.0 km/h SE"
       }
     },
     {
       "name": "Thursday",
       "date": "24",
       "am": {
-        "condition": "cloud",
-        "temperature": "-1.0",
-        "feels_like": "-5.0",
+        "condition": "part cloud",
+        "temperature": "0.0",
+        "feels_like": "-2.0",
         "snow": "0",
         "rain": "0",
-        "wind": "10.0 km/h S"
+        "wind": "5.0 km/h SE"
       },
       "pm": {
         "condition": "part cloud",
         "temperature": "-1.0",
-        "feels_like": "-6.0",
+        "feels_like": "-2.0",
         "snow": "0",
         "rain": "0",
-        "wind": "10.0 km/h S"
+        "wind": "5.0 km/h SE"
       },
       "night": {
         "condition": "part cloud",
-        "temperature": "-1.0",
-        "feels_like": "-6.0",
+        "temperature": "2.0",
+        "feels_like": "0.0",
         "snow": "0",
         "rain": "0",
-        "wind": "5.0 km/h SW"
+        "wind": "0.0 km/h SE"
       }
     },
     {
@@ -117,11 +117,11 @@
       "date": "25",
       "am": {
         "condition": "part cloud",
-        "temperature": "3.0",
-        "feels_like": "1.0",
+        "temperature": "2.0",
+        "feels_like": "0.0",
         "snow": "0",
         "rain": "0",
-        "wind": "0.0 km/h SW"
+        "wind": "5.0 km/h S"
       },
       "pm": {
         "condition": "part cloud",
@@ -129,15 +129,15 @@
         "feels_like": "1.0",
         "snow": "0",
         "rain": "0",
-        "wind": "5.0 km/h SW"
+        "wind": "0.0 km/h W"
       },
       "night": {
         "condition": "clear",
-        "temperature": "3.0",
-        "feels_like": "0.0",
+        "temperature": "6.0",
+        "feels_like": "5.0",
         "snow": "0",
         "rain": "0",
-        "wind": "5.0 km/h W"
+        "wind": "5.0 km/h NW"
       }
     },
     {
@@ -146,29 +146,22 @@
       "am": {
         "condition": "clear",
         "temperature": "6.0",
-        "feels_like": "4.0",
+        "feels_like": "2.0",
         "snow": "0",
         "rain": "0",
-        "wind": "5.0 km/h NW"
+        "wind": "5.0 km/h N"
       },
-      "pm": {
-        "condition": "clear",
-        "temperature": "5.0",
-        "feels_like": "0.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "10.0 km/h N"
-      },
+      "pm": null,
       "night": null
     }
   ],
-  "last_updated": "2026-12-21T13:49:16.831838",
+  "last_updated": "2026-12-21T22:22:26.189899",
   "resort": "St-Anton",
   "elevation": "mid",
   "snow_conditions": {
     "Top snow depth": "185cm",
     "Bottom snow depth": "60cm",
-    "Fresh snowfall depth": "13cm",
+    "Fresh snowfall depth": "24cm",
     "Last snowfall": "20 Dec 2026",
     "Snow Alerts": "Create Alert"
   }

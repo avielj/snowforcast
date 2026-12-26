@@ -1,17 +1,9 @@
 {
   "days": [
     {
-      "name": "Saturday",
+      "name": "Sat",
       "date": "26",
       "am": {
-        "condition": "clear",
-        "temperature": "5.0",
-        "feels_like": "4.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "5.0 km/h NE"
-      },
-      "pm": {
         "condition": "clear",
         "temperature": "4.0",
         "feels_like": "2.0",
@@ -19,27 +11,27 @@
         "rain": "0",
         "wind": "10.0 km/h E"
       },
-      "night": {
+      "pm": {
         "condition": "part cloud",
-        "temperature": "3.0",
+        "temperature": "4.0",
         "feels_like": "-6.0",
         "snow": "0",
         "rain": "0",
         "wind": "15.0 km/h E"
-      }
-    },
-    {
-      "name": "Sunday",
-      "date": "27",
-      "am": {
+      },
+      "night": {
         "condition": "clear",
         "temperature": "-4.0",
         "feels_like": "-10.0",
         "snow": "0",
         "rain": "0",
         "wind": "20.0 km/h SE"
-      },
-      "pm": {
+      }
+    },
+    {
+      "name": "Sunday",
+      "date": "27",
+      "am": {
         "condition": "part cloud",
         "temperature": "-5.0",
         "feels_like": "-11.0",
@@ -47,13 +39,21 @@
         "rain": "0",
         "wind": "20.0 km/h SE"
       },
-      "night": {
+      "pm": {
         "condition": "clear",
         "temperature": "-2.0",
         "feels_like": "-10.0",
         "snow": "0",
         "rain": "0",
         "wind": "10.0 km/h SE"
+      },
+      "night": {
+        "condition": "clear",
+        "temperature": "0.0",
+        "feels_like": "-5.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "15.0 km/h SE"
       }
     },
     {
@@ -61,7 +61,7 @@
       "date": "28",
       "am": {
         "condition": "clear",
-        "temperature": "0.0",
+        "temperature": "1.0",
         "feels_like": "-4.0",
         "snow": "0",
         "rain": "0",
@@ -69,16 +69,16 @@
       },
       "pm": {
         "condition": "clear",
-        "temperature": "0.0",
-        "feels_like": "-4.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "15.0 km/h SE"
-      },
-      "night": {
-        "condition": "part cloud",
         "temperature": "1.0",
         "feels_like": "-3.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "10.0 km/h E"
+      },
+      "night": {
+        "condition": "clear",
+        "temperature": "1.0",
+        "feels_like": "-2.0",
         "snow": "0",
         "rain": "0",
         "wind": "5.0 km/h E"
@@ -90,79 +90,72 @@
       "am": {
         "condition": "clear",
         "temperature": "0.0",
-        "feels_like": "-4.0",
+        "feels_like": "-3.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "5.0 km/h E"
+      },
+      "pm": {
+        "condition": "part cloud",
+        "temperature": "-1.0",
+        "feels_like": "-7.0",
         "snow": "0",
         "rain": "0",
         "wind": "10.0 km/h E"
       },
-      "pm": {
-        "condition": "clear",
-        "temperature": "-1.0",
-        "feels_like": "-2.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "5.0 km/h SE"
-      },
       "night": {
         "condition": "clear",
-        "temperature": "-2.0",
-        "feels_like": "-2.0",
+        "temperature": "-3.0",
+        "feels_like": "-7.0",
         "snow": "0",
         "rain": "0",
-        "wind": "5.0 km/h NE"
+        "wind": "10.0 km/h NE"
       }
     },
     {
       "name": "Wednesday",
       "date": "30",
       "am": {
-        "condition": "clear",
-        "temperature": "-2.0",
-        "feels_like": "-8.0",
-        "snow": "0",
-        "rain": "0",
-        "wind": "10.0 km/h NE"
-      },
-      "pm": {
-        "condition": "clear",
-        "temperature": "-3.0",
+        "condition": "snow showers",
+        "temperature": "-5.0",
         "feels_like": "-10.0",
         "snow": "0",
         "rain": "0",
         "wind": "15.0 km/h NE"
       },
-      "night": {
-        "condition": "snow showers",
+      "pm": {
+        "condition": "mod snow",
         "temperature": "-6.0",
-        "feels_like": "-18.0",
-        "snow": "4",
+        "feels_like": "-16.0",
+        "snow": "6",
         "rain": "0",
         "wind": "15.0 km/h NE"
+      },
+      "night": {
+        "condition": "snow showers",
+        "temperature": "-11.0",
+        "feels_like": "-19.0",
+        "snow": "0",
+        "rain": "0",
+        "wind": "20.0 km/h E"
       }
     },
     {
       "name": "Thursday",
       "date": "31",
       "am": {
-        "condition": "snow showers",
+        "condition": "light snow",
         "temperature": "-12.0",
-        "feels_like": "-20.0",
-        "snow": "1",
-        "rain": "0",
-        "wind": "15.0 km/h E"
-      },
-      "pm": {
-        "condition": "snow showers",
-        "temperature": "-12.0",
-        "feels_like": "-24.0",
+        "feels_like": "-21.0",
         "snow": "2",
         "rain": "0",
-        "wind": "35.0 km/h E"
+        "wind": "25.0 km/h E"
       },
+      "pm": null,
       "night": null
     }
   ],
-  "last_updated": "2026-12-26T17:04:49.286691",
+  "last_updated": "2026-12-26T21:12:56.980483",
   "resort": "Sestriere",
   "elevation": "top",
   "snow_conditions": {

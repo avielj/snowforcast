@@ -789,4 +789,23 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # Run-level retry with backoff. One pass can produce 0 fresh days when
+    # a transient block hits BOTH day sources at once (snow-forecast.com
+    # bot-block + OpenMeteo fallback empty), which failed run #2820 on
+    # 2026-12-28 and then recovered unaided on the next scheduled run.
+    # main() leaves the previous data files untouched in that case, so
+    # re-running the whole generation after a wait is safe.
+    RUN_MAX_ATTEMPTS = 4  # 1 initial pass + 3 retries
+    RUN_BACKOFF_SECONDS = (60, 180, 300)  # wait before attempt 2 / 3 / 4
+
+    for attempt in range(1, RUN_MAX_ATTEMPTS + 1):
+        try:
+            main()
+            break
+        except SystemExit as exc:
+            if not exc.code or attempt == RUN_MAX_ATTEMPTS:
+                raise
+            wait = RUN_BACKOFF_SECONDS[attempt - 1]
+            print(f"\n⚠ Generation attempt {attempt}/{RUN_MAX_ATTEMPTS} failed "
+                  f"(exit {exc.code}); retrying in {wait}s...")
+            time.sleep(wait)
